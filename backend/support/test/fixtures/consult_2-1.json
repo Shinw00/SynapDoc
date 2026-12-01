@@ -1,0 +1,1388 @@
+{
+ "key": "2-1",
+ "run": {
+  "generated_at": "2026-11-25 19:51:59",
+  "model": "claude-sonnet-5-5",
+  "retry_count": 2,
+  "verdicts": {
+   "일치": 11,
+   "의뢰의 기재": 0,
+   "불일치": 2,
+   "근거 없음": 0
+  },
+  "note": "실제 LLM 1회 실행 결과. 이 고정본에 묶인 평가(예: 2-2 재협진)는 이 한 번의 초안에 의존"
+ },
+ "consult": {
+  "thread_id": "fixture-2-1-054b6bba",
+  "subject_id": 90000002,
+  "hadm_id": 90200001,
+  "requesting_dept": "혈액종양내과",
+  "requester": "김현우",
+  "target_dept": "감염내과",
+  "recipient": "",
+  "urgency": "긴급",
+  "as_of": "2181-05-15 10:00:00",
+  "request_text": "DLBCL R-CHOP 후 호중구감소성 발열(ANC 150) 발생함. 혈액배양 나가고 Cefepime 경험적 투여 시작함. 초기 항생제 유지 및 향후 관리 자문 의뢰.",
+  "diagnosis": "diffuse large B-cell lymphoma (stage III), R-CHOP 3주기 후 호중구감소성 발열",
+  "approval_status": "approved",
+  "approved_at": "2026-11-25 19:51:59",
+  "mail_status": "sent",
+  "draft_ai_json": {
+   "sections": [
+    {
+     "key": "reason",
+     "title": "핵심 요약",
+     "sentences": [
+      {
+       "sid": "s1",
+       "text": "65세 여성으로 diffuse large B-cell lymphoma (stage III)에서 R-CHOP 3주기 후 5일째인 5/15 08:00에 39.2 °C 발열과 오한이 발생했습니다.",
+       "evidence_ids": [
+        "adm:90200001",
+        "pn:90000002-PN-2",
+        "pn:90000002-PN-1",
+        "chart:12008",
+        "dx:90200000-1",
+        "ds:90000002-DS-1"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s2",
+       "text": "ANC 150 #/uL로 severe neutropenia 상태이며, 혈액배양 2건은 PENDING이고 Cefepime이 경험적으로 투여되고 있습니다.",
+       "evidence_ids": [
+        "lab:2109",
+        "micro:28001",
+        "micro:28002",
+        "rx:25008",
+        "emar:90000002-E001",
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s3",
+       "text": "경과기록에는 hemodynamically stable로 적혀 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr"
+      }
+     ]
+    },
+    {
+     "key": "history",
+     "title": "진단 및 주요 병력",
+     "sentences": [
+      {
+       "sid": "s4",
+       "text": "2181년 4월 작성된 퇴원요약지에 따르면 2개월간 야간 발한과 체중 감소로 내원하여 excisional lymph node biopsy에서 diffuse large B-cell lymphoma, stage III로 진단되었습니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1",
+        "dx:90200000-1"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s5",
+       "text": "퇴원요약지(작성 2181-04-04)에 R-CHOP 1주기를 3/29에 합병증 없이 시행받은 것으로 기록되어 있습니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s6",
+       "text": "기저 질환으로 hypothyroidism이 있으며 levothyroxine을 복용 중입니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1",
+        "dx:90200000-2",
+        "rx:25002"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s7",
+       "text": "이번 입원(2181-05-09 입원)은 R-CHOP 3주기 시행을 위한 입원이며, 입원 기록(Admission Note, 작성 2181-05-09)에 2주기는 외래에서 4/19에 시행된 것으로 기재되어 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "adm:90200001"
+       ],
+       "source": "emr"
+      }
+     ]
+    },
+    {
+     "key": "course",
+     "title": "현 입원 경과",
+     "sentences": [
+      {
+       "sid": "s8",
+       "text": "5/9 R-CHOP 3주기를 위해 입원하였고, 5/10 rituximab, cyclophosphamide, doxorubicin, vincristine이 처방되었습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "adm:90200001",
+        "rx:25003",
+        "rx:25004",
+        "rx:25005",
+        "rx:25006"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s9",
+       "text": "PredniSONE 100 mg PO가 5/10부터 5/14까지 처방되었습니다.",
+       "evidence_ids": [
+        "rx:25007"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s10",
+       "text": "ANC는 5/9 4100 → 5/13 900 → 5/15 150 #/uL로 감소했습니다.",
+       "evidence_ids": [
+        "lab:2102",
+        "lab:2106",
+        "lab:2109"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s11",
+       "text": "5/15 08:00 발열 39.2 °C와 오한이 발생했고, 08:30에 혈액배양 2건과 urine culture를 시행했습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2",
+        "chart:12008",
+        "micro:28001",
+        "micro:28002"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s12",
+       "text": "Cefepime 2 g IV q8h를 경험적으로 5/15 09:00에 시작하여 투여했습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2",
+        "rx:25008",
+        "emar:90000002-E001"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s13",
+       "text": "CXR이 ordered 되었고, 경과기록에 filgrastim을 5/15 시작할 계획이 적혀 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr"
+      }
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "text": "현재 투여 중인 초기 항생제를 유지하는 것이 적절한지 자문을 요청드립니다.",
+     "origin": "requester",
+     "reason": "",
+     "approved": true,
+     "original": "초기 항생제를 유지하는 것이 적절한지 자문을 요청한다."
+    },
+    {
+     "text": "향후 관리에 대해 자문을 요청드립니다.",
+     "origin": "requester",
+     "reason": "",
+     "approved": true,
+     "original": "향후 관리에 대한 자문을 요청한다."
+    }
+   ]
+  },
+  "draft_final_json": {
+   "sections": [
+    {
+     "key": "reason",
+     "title": "핵심 요약",
+     "sentences": [
+      {
+       "sid": "s1",
+       "text": "65세 여성으로 diffuse large B-cell lymphoma (stage III)에서 R-CHOP 3주기 후 5일째인 5/15 08:00에 39.2 °C 발열과 오한이 발생했습니다.",
+       "evidence_ids": [
+        "adm:90200001",
+        "pn:90000002-PN-2",
+        "pn:90000002-PN-1",
+        "chart:12008",
+        "dx:90200000-1",
+        "ds:90000002-DS-1"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s2",
+       "text": "ANC 150 #/uL로 severe neutropenia 상태이며, 혈액배양 2건은 PENDING이고 Cefepime이 경험적으로 투여되고 있습니다.",
+       "evidence_ids": [
+        "lab:2109",
+        "micro:28001",
+        "micro:28002",
+        "rx:25008",
+        "emar:90000002-E001",
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s3",
+       "text": "경과기록에는 hemodynamically stable로 적혀 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr"
+      }
+     ]
+    },
+    {
+     "key": "history",
+     "title": "진단 및 주요 병력",
+     "sentences": [
+      {
+       "sid": "s4",
+       "text": "2181년 4월 작성된 퇴원요약지에 따르면 2개월간 야간 발한과 체중 감소로 내원하여 excisional lymph node biopsy에서 diffuse large B-cell lymphoma, stage III로 진단되었습니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1",
+        "dx:90200000-1"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s5",
+       "text": "퇴원요약지(작성 2181-04-04)에 R-CHOP 1주기를 3/29에 합병증 없이 시행받은 것으로 기록되어 있습니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s6",
+       "text": "기저 질환으로 hypothyroidism이 있으며 levothyroxine을 복용 중입니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1",
+        "dx:90200000-2",
+        "rx:25002"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s7",
+       "text": "이번 입원(2181-05-09 입원)은 R-CHOP 3주기 시행을 위한 입원이며, 입원 기록(Admission Note, 작성 2181-05-09)에 2주기는 외래에서 4/19에 시행된 것으로 기재되어 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "adm:90200001"
+       ],
+       "source": "emr"
+      }
+     ]
+    },
+    {
+     "key": "course",
+     "title": "현 입원 경과",
+     "sentences": [
+      {
+       "sid": "s8",
+       "text": "5/9 R-CHOP 3주기를 위해 입원하였고, 5/10 rituximab, cyclophosphamide, doxorubicin, vincristine이 처방되었습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "adm:90200001",
+        "rx:25003",
+        "rx:25004",
+        "rx:25005",
+        "rx:25006"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s9",
+       "text": "PredniSONE 100 mg PO가 5/10부터 5/14까지 처방되었습니다.",
+       "evidence_ids": [
+        "rx:25007"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s10",
+       "text": "ANC는 5/9 4100 → 5/13 900 → 5/15 150 #/uL로 감소했습니다.",
+       "evidence_ids": [
+        "lab:2102",
+        "lab:2106",
+        "lab:2109"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s11",
+       "text": "5/15 08:00 발열 39.2 °C와 오한이 발생했고, 08:30에 혈액배양 2건과 urine culture를 시행했습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2",
+        "chart:12008",
+        "micro:28001",
+        "micro:28002"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s12",
+       "text": "Cefepime 2 g IV q8h를 경험적으로 5/15 09:00에 시작하여 투여했습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2",
+        "rx:25008",
+        "emar:90000002-E001"
+       ],
+       "source": "emr"
+      },
+      {
+       "sid": "s13",
+       "text": "CXR이 ordered 되었고, 경과기록에 filgrastim을 5/15 시작할 계획이 적혀 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr"
+      }
+     ]
+    }
+   ],
+   "questions": [
+    {
+     "text": "현재 투여 중인 초기 항생제를 유지하는 것이 적절한지 자문을 요청드립니다.",
+     "origin": "requester",
+     "reason": "",
+     "approved": true,
+     "original": "초기 항생제를 유지하는 것이 적절한지 자문을 요청한다."
+    },
+    {
+     "text": "향후 관리에 대해 자문을 요청드립니다.",
+     "origin": "requester",
+     "reason": "",
+     "approved": true,
+     "original": "향후 관리에 대한 자문을 요청한다."
+    }
+   ]
+  },
+  "verification_json": [
+   {
+    "sid": "s1",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s2",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s3",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s4",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s5",
+    "verdict": "불일치",
+    "reason": "날짜 불일치: 3/29 가 인용한 근거의 날짜가 아님"
+   },
+   {
+    "sid": "s6",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s7",
+    "verdict": "불일치",
+    "reason": "날짜 불일치: 4/19 가 인용한 근거의 날짜가 아님"
+   },
+   {
+    "sid": "s8",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s9",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s10",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s11",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s12",
+    "verdict": "일치",
+    "reason": ""
+   },
+   {
+    "sid": "s13",
+    "verdict": "일치",
+    "reason": ""
+   }
+  ],
+  "approval_json": {
+   "approved": true,
+   "memo": "",
+   "approved_at": "2026-11-25 19:51:59"
+  },
+  "review_json": {
+   "request": {
+    "subject_id": 90000002,
+    "requesting_dept": "혈액종양내과",
+    "requester": "김현우",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-05-15 10:00:00",
+    "request_text": "DLBCL R-CHOP 후 호중구감소성 발열(ANC 150) 발생함. 혈액배양 나가고 Cefepime 경험적 투여 시작함. 초기 항생제 유지 및 향후 관리 자문 의뢰.",
+    "diagnosis": "diffuse large B-cell lymphoma (stage III), R-CHOP 3주기 후 호중구감소성 발열"
+   },
+   "is_reconsult": false,
+   "sections": [
+    {
+     "key": "reason",
+     "title": "핵심 요약",
+     "sentences": [
+      {
+       "sid": "s1",
+       "text": "65세 여성으로 diffuse large B-cell lymphoma (stage III)에서 R-CHOP 3주기 후 5일째인 5/15 08:00에 39.2 °C 발열과 오한이 발생했습니다.",
+       "evidence_ids": [
+        "adm:90200001",
+        "pn:90000002-PN-2",
+        "pn:90000002-PN-1",
+        "chart:12008",
+        "dx:90200000-1",
+        "ds:90000002-DS-1"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s2",
+       "text": "ANC 150 #/uL로 severe neutropenia 상태이며, 혈액배양 2건은 PENDING이고 Cefepime이 경험적으로 투여되고 있습니다.",
+       "evidence_ids": [
+        "lab:2109",
+        "micro:28001",
+        "micro:28002",
+        "rx:25008",
+        "emar:90000002-E001",
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s3",
+       "text": "경과기록에는 hemodynamically stable로 적혀 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "key": "history",
+     "title": "진단 및 주요 병력",
+     "sentences": [
+      {
+       "sid": "s4",
+       "text": "2181년 4월 작성된 퇴원요약지에 따르면 2개월간 야간 발한과 체중 감소로 내원하여 excisional lymph node biopsy에서 diffuse large B-cell lymphoma, stage III로 진단되었습니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1",
+        "dx:90200000-1"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s5",
+       "text": "퇴원요약지(작성 2181-04-04)에 R-CHOP 1주기를 3/29에 합병증 없이 시행받은 것으로 기록되어 있습니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1"
+       ],
+       "source": "emr",
+       "verdict": "불일치",
+       "reason": "날짜 불일치: 3/29 가 인용한 근거의 날짜가 아님"
+      },
+      {
+       "sid": "s6",
+       "text": "기저 질환으로 hypothyroidism이 있으며 levothyroxine을 복용 중입니다.",
+       "evidence_ids": [
+        "ds:90000002-DS-1",
+        "dx:90200000-2",
+        "rx:25002"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s7",
+       "text": "이번 입원(2181-05-09 입원)은 R-CHOP 3주기 시행을 위한 입원이며, 입원 기록(Admission Note, 작성 2181-05-09)에 2주기는 외래에서 4/19에 시행된 것으로 기재되어 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "adm:90200001"
+       ],
+       "source": "emr",
+       "verdict": "불일치",
+       "reason": "날짜 불일치: 4/19 가 인용한 근거의 날짜가 아님"
+      }
+     ]
+    },
+    {
+     "key": "course",
+     "title": "현 입원 경과",
+     "sentences": [
+      {
+       "sid": "s8",
+       "text": "5/9 R-CHOP 3주기를 위해 입원하였고, 5/10 rituximab, cyclophosphamide, doxorubicin, vincristine이 처방되었습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "adm:90200001",
+        "rx:25003",
+        "rx:25004",
+        "rx:25005",
+        "rx:25006"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s9",
+       "text": "PredniSONE 100 mg PO가 5/10부터 5/14까지 처방되었습니다.",
+       "evidence_ids": [
+        "rx:25007"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s10",
+       "text": "ANC는 5/9 4100 → 5/13 900 → 5/15 150 #/uL로 감소했습니다.",
+       "evidence_ids": [
+        "lab:2102",
+        "lab:2106",
+        "lab:2109"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s11",
+       "text": "5/15 08:00 발열 39.2 °C와 오한이 발생했고, 08:30에 혈액배양 2건과 urine culture를 시행했습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2",
+        "chart:12008",
+        "micro:28001",
+        "micro:28002"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s12",
+       "text": "Cefepime 2 g IV q8h를 경험적으로 5/15 09:00에 시작하여 투여했습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2",
+        "rx:25008",
+        "emar:90000002-E001"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      },
+      {
+       "sid": "s13",
+       "text": "CXR이 ordered 되었고, 경과기록에 filgrastim을 5/15 시작할 계획이 적혀 있습니다.",
+       "evidence_ids": [
+        "pn:90000002-PN-2"
+       ],
+       "source": "emr",
+       "verdict": "일치",
+       "reason": ""
+      }
+     ]
+    }
+   ],
+   "cards": {
+    "header": {
+     "subject_id": 90000002,
+     "gender": "F",
+     "age": 65,
+     "weight": "58 kg",
+     "admittime": "2181-05-09 10:00:00",
+     "dept": "혈액종양내과",
+     "ward": "Hematology/Oncology",
+     "as_of": "2181-05-15 10:00:00",
+     "urgency": "긴급",
+     "requesting_dept": "혈액종양내과",
+     "requester": "김현우",
+     "recipient": "",
+     "diagnosis": "diffuse large B-cell lymphoma (stage III), R-CHOP 3주기 후 호중구감소성 발열"
+    },
+    "periods": {
+     "micro": 14,
+     "abx": 14,
+     "labs": 7,
+     "vitals": 3
+    },
+    "pathogen": {
+     "status": "pending",
+     "isolates": [],
+     "others": [
+      {
+       "type": "BLOOD CULTURE",
+       "test": "Blood Culture, Routine",
+       "result": "PENDING",
+       "collected": "2181-05-15 08:30:00",
+       "reported": "2181-05-15 08:50:00"
+      },
+      {
+       "type": "BLOOD CULTURE",
+       "test": "Blood Culture, Routine",
+       "result": "PENDING",
+       "collected": "2181-05-15 08:35:00",
+       "reported": "2181-05-15 08:55:00"
+      }
+     ],
+     "site_labs": []
+    },
+    "antibiotics": {
+     "current": [
+      {
+       "pharmacy_id": 25008,
+       "drug": "Cefepime",
+       "dose": "2 g",
+       "route": "IV",
+       "freq": "q8h",
+       "start": "2181-05-15 09:00:00",
+       "stop": null,
+       "ast_linked": true,
+       "susceptibility": [],
+       "doses": 1,
+       "first_admin": "2181-05-15 09:00:00",
+       "last_admin": "2181-05-15 09:00:00",
+       "minutes_before": 60,
+       "held": null
+      }
+     ],
+     "recent": [],
+     "others": [
+      "Allopurinol",
+      "Levothyroxine Sodium"
+     ],
+     "unclassified": []
+    },
+    "severity": {
+     "pressors": [],
+     "vitals": {
+      "time": "2181-05-15 08:00:00",
+      "temp": 39.2,
+      "hr": 118,
+      "sbp": 112,
+      "dbp": 68,
+      "rr": 22,
+      "spo2": 96
+     },
+     "lowest_bp": null,
+     "tmax": {
+      "value": 39.2,
+      "time": "2181-05-15 08:00:00"
+     },
+     "labs": [
+      {
+       "label": "White Blood Cells",
+       "unit": "K/uL",
+       "values": [
+        {
+         "time": "2181-05-09 11:00:00",
+         "value": 6.2,
+         "id": 2101
+        },
+        {
+         "time": "2181-05-13 06:00:00",
+         "value": 1.8,
+         "id": 2105
+        },
+        {
+         "time": "2181-05-15 08:30:00",
+         "value": 0.4,
+         "id": 2108
+        }
+       ]
+      },
+      {
+       "label": "C-Reactive Protein",
+       "unit": "mg/L",
+       "values": [
+        {
+         "time": "2181-05-09 11:00:00",
+         "value": 3.1,
+         "id": 2103
+        },
+        {
+         "time": "2181-05-15 08:30:00",
+         "value": 45,
+         "id": 2110
+        }
+       ]
+      },
+      {
+       "label": "Lactate",
+       "unit": "mmol/L",
+       "values": [
+        {
+         "time": "2181-05-15 08:30:00",
+         "value": 1.8,
+         "id": 2112
+        }
+       ]
+      }
+     ],
+     "extra_labs": [
+      {
+       "label": "Absolute Neutrophil Count",
+       "unit": "#/uL",
+       "values": [
+        {
+         "time": "2181-05-09 11:00:00",
+         "value": 4100,
+         "id": 2102
+        },
+        {
+         "time": "2181-05-13 06:00:00",
+         "value": 900,
+         "id": 2106
+        },
+        {
+         "time": "2181-05-15 08:30:00",
+         "value": 150,
+         "id": 2109
+        }
+       ]
+      }
+     ]
+    },
+    "safety": {
+     "creatinine": {
+      "latest": {
+       "time": "2181-05-15 08:30:00",
+       "value": 0.7,
+       "id": 2111
+      },
+      "baseline": {
+       "time": "2181-04-03 06:00:00",
+       "value": 0.7,
+       "id": 2001
+      },
+      "baseline_past": true,
+      "trend": [
+       {
+        "time": "2181-05-09 11:00:00",
+        "value": 0.7,
+        "id": 2104
+       },
+       {
+        "time": "2181-05-13 06:00:00",
+        "value": 0.7,
+        "id": 2107
+       },
+       {
+        "time": "2181-05-15 08:30:00",
+        "value": 0.7,
+        "id": 2111
+       }
+      ],
+      "ratio": 1.0
+     },
+     "weight": {
+      "value": "58 kg",
+      "time": "2181-05-09 10:30:00"
+     },
+     "allergy": {
+      "text": "no known drug allergies",
+      "kind": "경과기록",
+      "time": "2181-05-09 11:00:00",
+      "source": "90000002-PN-1"
+     },
+     "allergy_list": [
+      {
+       "status": "NKA",
+       "allergen": null,
+       "reaction": null,
+       "entered": "2181-03-28 10:00:00"
+      }
+     ]
+    }
+   },
+   "questions": [
+    {
+     "text": "현재 투여 중인 초기 항생제를 유지하는 것이 적절한지 자문을 요청드립니다.",
+     "origin": "requester",
+     "reason": "",
+     "approved": true,
+     "original": "초기 항생제를 유지하는 것이 적절한지 자문을 요청한다."
+    },
+    {
+     "text": "향후 관리에 대해 자문을 요청드립니다.",
+     "origin": "requester",
+     "reason": "",
+     "approved": true,
+     "original": "향후 관리에 대한 자문을 요청한다."
+    }
+   ],
+   "crosscheck": [
+    {
+     "fact": "주진단은 diffuse large B-cell lymphoma (stage III)이다.",
+     "findings": [
+      {
+       "finding": "diffuse large B-cell lymphoma",
+       "note": "입원기록과 퇴원요약지, 과거 진단 목록에 DLBCL이 있음.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "ds:90000002-DS-1",
+        "dx:90200000-1"
+       ],
+       "verdict": "일치"
+      },
+      {
+       "finding": "stage III",
+       "note": "입원기록과 퇴원요약지에 stage III로 적혀 있음.",
+       "evidence_ids": [
+        "pn:90000002-PN-1",
+        "ds:90000002-DS-1"
+       ],
+       "verdict": "일치"
+      }
+     ],
+     "note": "소견별 일치: diffuse large B-cell lymphoma, stage III",
+     "evidence_ids": [
+      "ds:90000002-DS-1",
+      "dx:90200000-1",
+      "pn:90000002-PN-1"
+     ],
+     "verdict": "일치"
+    },
+    {
+     "fact": "R-CHOP 3주기를 시행받았다.",
+     "findings": [],
+     "note": "1주기 3/29(입원), 2주기 4/19(외래), 3주기는 2181-05-10에 rituximab, cyclophosphamide, doxorubicin, vincristine, prednisone 투여 기록이 있어 일치함.",
+     "evidence_ids": [
+      "pn:90000002-PN-1",
+      "pn:90000002-PN-2",
+      "rx:25003",
+      "rx:25004",
+      "rx:25005",
+      "rx:25006",
+      "rx:25007"
+     ],
+     "verdict": "일치"
+    },
+    {
+     "fact": "R-CHOP 3주기 후 호중구감소성 발열이 발생했다.",
+     "findings": [],
+     "note": "5/15 08:00 체온 39.2도, ANC 150으로 R-CHOP 후 5일째 발열과 중증 호중구감소가 기록되어 있어 일치함.",
+     "evidence_ids": [
+      "pn:90000002-PN-2",
+      "chart:12008",
+      "lab:2109"
+     ],
+     "verdict": "일치"
+    },
+    {
+     "fact": "ANC는 150이다.",
+     "findings": [],
+     "note": "2181-05-15 08:30 ANC 150 #/uL로 기록되어 일치함.",
+     "evidence_ids": [
+      "lab:2109",
+      "pn:90000002-PN-2"
+     ],
+     "verdict": "일치"
+    },
+    {
+     "fact": "혈액배양을 시행했다.",
+     "findings": [],
+     "note": "2181-05-15 08:30과 08:35에 혈액배양 2건이 채취되었고 결과는 PENDING임.",
+     "evidence_ids": [
+      "micro:28001",
+      "micro:28002",
+      "pn:90000002-PN-2"
+     ],
+     "verdict": "일치"
+    },
+    {
+     "fact": "Cefepime 경험적 투여를 시작했다.",
+     "findings": [],
+     "note": "Cefepime 2 g IV q8h가 2181-05-15 09:00에 시작되었고 투여 기록과 경과기록에 경험적 투여로 적혀 있어 일치함.",
+     "evidence_ids": [
+      "rx:25008",
+      "emar:90000002-E001",
+      "pn:90000002-PN-2"
+     ],
+     "verdict": "일치"
+    }
+   ],
+   "checklist": [
+    {
+     "key": "microbiology",
+     "item": "배양 및 항생제 감수성",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "micro:28001",
+      "micro:28002"
+     ]
+    },
+    {
+     "key": "antibiotics",
+     "item": "현재·최근 처방 (항생제 포함)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "rx:25001",
+      "rx:25002",
+      "rx:25007",
+      "rx:25003",
+      "rx:25004",
+      "rx:25005",
+      "rx:25006",
+      "rx:25008"
+     ]
+    },
+    {
+     "key": "inflammation",
+     "item": "염증 수치 추이 (WBC, CRP, Lactate)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "lab:2103",
+      "lab:2110",
+      "lab:2112",
+      "lab:2101",
+      "lab:2105",
+      "lab:2108"
+     ]
+    },
+    {
+     "key": "renal",
+     "item": "신기능 (크레아티닌)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "lab:2104",
+      "lab:2107",
+      "lab:2111"
+     ]
+    },
+    {
+     "key": "renal_baseline",
+     "item": "신기능 기저치 (과거 입원)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "lab:2001"
+     ]
+    },
+    {
+     "key": "allergy",
+     "item": "약물 알레르기",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "ds:90000002-DS-1",
+      "alg:2",
+      "pn:90000002-PN-1"
+     ]
+    },
+    {
+     "key": "administration",
+     "item": "실제 투여 기록",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "emar:90000002-E001"
+     ]
+    },
+    {
+     "key": "imaging",
+     "item": "감염 부위 영상 판독",
+     "required": false,
+     "status": "none",
+     "evidence_ids": []
+    },
+    {
+     "key": "history",
+     "item": "기저질환·과거력",
+     "required": false,
+     "status": "found",
+     "evidence_ids": [
+      "ds:90000002-DS-1",
+      "dx:90200000-1",
+      "dx:90200000-2"
+     ]
+    },
+    {
+     "key": "admission",
+     "item": "현재 입원 정보 (입원일, 진료과, 나이, 성별)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "adm:90200001"
+     ]
+    },
+    {
+     "key": "vitals",
+     "item": "활력징후 (체온, 혈압, 맥박)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "chart:12003",
+      "chart:12005",
+      "chart:12004",
+      "chart:12007",
+      "chart:12006",
+      "chart:12002",
+      "chart:12009",
+      "chart:12011",
+      "chart:12010",
+      "chart:12013",
+      "chart:12012",
+      "chart:12008"
+     ]
+    },
+    {
+     "key": "procedure",
+     "item": "수술·시술 이력",
+     "required": true,
+     "status": "none",
+     "evidence_ids": []
+    },
+    {
+     "key": "progress",
+     "item": "입원 진단과 임상 경과 (입원기록, 경과기록)",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "pn:90000002-PN-1",
+      "pn:90000002-PN-2"
+     ]
+    },
+    {
+     "key": "extra_1",
+     "item": "호중구 수(ANC) 추이",
+     "required": true,
+     "status": "found",
+     "evidence_ids": [
+      "lab:2102",
+      "lab:2106",
+      "lab:2109"
+     ]
+    }
+   ],
+   "warnings": [
+    {
+     "sid": "s5",
+     "verdict": "불일치",
+     "reason": "날짜 불일치: 3/29 가 인용한 근거의 날짜가 아님"
+    },
+    {
+     "sid": "s7",
+     "verdict": "불일치",
+     "reason": "날짜 불일치: 4/19 가 인용한 근거의 날짜가 아님"
+    }
+   ],
+   "evidence": {
+    "dx:90200000-1": {
+     "id": "dx:90200000-1",
+     "table": "diagnoses_icd",
+     "kind": "history",
+     "time": "2181-04-04 11:00:00",
+     "text": "과거 입원 90200000 진단: Diffuse large B-cell lymphoma, lymph nodes of multiple sites (C8338)",
+     "dates": [
+      "2181-04-04 11:00:00"
+     ],
+     "names": []
+    },
+    "dx:90200000-2": {
+     "id": "dx:90200000-2",
+     "table": "diagnoses_icd",
+     "kind": "history",
+     "time": "2181-04-04 11:00:00",
+     "text": "과거 입원 90200000 진단: Hypothyroidism, unspecified (E039)",
+     "dates": [
+      "2181-04-04 11:00:00"
+     ],
+     "names": []
+    },
+    "adm:90200001": {
+     "id": "adm:90200001",
+     "table": "admissions",
+     "kind": "admission",
+     "time": "2181-05-09 10:00:00",
+     "text": "환자 90000002: 65세 여성. 현재 입원 90200001 (입원 2181-05-09 10:00, 유형 ELECTIVE, 진료과 혈액종양내과/OMED). 체중 58 kg (측정 2181-05-09 10:30).",
+     "dates": [
+      "2181-05-09 10:00:00",
+      "2181-05-09 10:30:00"
+     ],
+     "names": []
+    },
+    "rx:25006": {
+     "id": "rx:25006",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-10 15:30:00",
+     "text": "VinCRIStine 2 mg IV, 1일 1회, 시작 2181-05-10 15:30, 종료 2181-05-10 15:45",
+     "dates": [
+      "2181-05-10 15:30:00",
+      "2181-05-10 15:45:00"
+     ],
+     "names": [
+      "VinCRIStine"
+     ]
+    },
+    "chart:12008": {
+     "id": "chart:12008",
+     "table": "chartevents",
+     "kind": "vitals",
+     "time": "2181-05-15 08:05:00",
+     "text": "Temperature Celsius 39.2 °C (측정 2181-05-15 08:00)",
+     "dates": [
+      "2181-05-15 08:00:00"
+     ],
+     "names": []
+    },
+    "micro:28001": {
+     "id": "micro:28001",
+     "table": "microbiologyevents",
+     "kind": "microbiology",
+     "time": "2181-05-15 08:50:00",
+     "text": "BLOOD CULTURE (검체 95000201, 채취 2181-05-15 08:30, 보고 2181-05-15 08:50) | 검사: Blood Culture, Routine | 비고: PENDING.",
+     "dates": [
+      "2181-05-15 08:30:00",
+      "2181-05-15 08:50:00"
+     ],
+     "names": []
+    },
+    "micro:28002": {
+     "id": "micro:28002",
+     "table": "microbiologyevents",
+     "kind": "microbiology",
+     "time": "2181-05-15 08:55:00",
+     "text": "BLOOD CULTURE (검체 95000202, 채취 2181-05-15 08:35, 보고 2181-05-15 08:55) | 검사: Blood Culture, Routine | 비고: PENDING.",
+     "dates": [
+      "2181-05-15 08:35:00",
+      "2181-05-15 08:55:00"
+     ],
+     "names": []
+    },
+    "pn:90000002-PN-2": {
+     "id": "pn:90000002-PN-2",
+     "table": "progress_notes",
+     "kind": "progress",
+     "time": "2181-05-15 09:30:00",
+     "text": "Progress Note (작성 2181-05-15 09:10)\nDay 5 after R-CHOP.  At 08:00 fever 39.2 C with chills.  ANC 150 (severe neutropenia).  Hemodynamically stable.\nBlood cultures x2 (08:30) and urine culture sent.  Empiric cefepime 2 g IV q8h started at 09:00.\nCXR ordered.  Plan: start filgrastim today.  Will consult infectious disease for empiric regimen.",
+     "dates": [
+      "2181-05-15 09:10:00",
+      "2181-05-15 09:30:00"
+     ],
+     "names": []
+    },
+    "lab:2102": {
+     "id": "lab:2102",
+     "table": "labevents",
+     "kind": "lab_other",
+     "time": "2181-05-09 12:00:00",
+     "text": "Absolute Neutrophil Count 4100 #/uL (채혈 2181-05-09 11:00, 현재 입원, 참고범위 1500~7800)",
+     "dates": [
+      "2181-05-09 11:00:00",
+      "2181-05-09 12:00:00"
+     ],
+     "names": []
+    },
+    "pn:90000002-PN-1": {
+     "id": "pn:90000002-PN-1",
+     "table": "progress_notes",
+     "kind": "progress",
+     "time": "2181-05-09 11:30:00",
+     "text": "Admission Note (작성 2181-05-09 11:00)\n65-year-old woman with diffuse large B-cell lymphoma, stage III, admitted for cycle 3 R-CHOP (cycle 1 inpatient 3/29, cycle 2 outpatient 4/19).\nPMH: hypothyroidism.  Allergies: no known drug allergies.\nPlan: R-CHOP on 5/10, allopurinol, antiemetics.",
+     "dates": [
+      "2181-05-09 11:00:00",
+      "2181-05-09 11:30:00"
+     ],
+     "names": []
+    },
+    "rx:25002": {
+     "id": "rx:25002",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-09 12:00:00",
+     "text": "Levothyroxine Sodium 75 mcg PO, 1일 1회, 시작 2181-05-09 12:00, 기준 시점까지 종료 기록 없음",
+     "dates": [
+      "2181-05-09 12:00:00"
+     ],
+     "names": [
+      "Levothyroxine Sodium"
+     ]
+    },
+    "rx:25007": {
+     "id": "rx:25007",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-10 08:00:00",
+     "text": "PredniSONE 100 mg PO, 1일 1회, 시작 2181-05-10 08:00, 종료 2181-05-14 23:59",
+     "dates": [
+      "2181-05-10 08:00:00",
+      "2181-05-14 23:59:00"
+     ],
+     "names": [
+      "PredniSONE"
+     ]
+    },
+    "rx:25005": {
+     "id": "rx:25005",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-10 15:00:00",
+     "text": "DOXOrubicin 80 mg IV, 1일 1회, 시작 2181-05-10 15:00, 종료 2181-05-10 15:30",
+     "dates": [
+      "2181-05-10 15:00:00",
+      "2181-05-10 15:30:00"
+     ],
+     "names": [
+      "DOXOrubicin"
+     ]
+    },
+    "rx:25003": {
+     "id": "rx:25003",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-10 09:00:00",
+     "text": "RiTUXimab 600 mg IV, 1일 1회, 시작 2181-05-10 09:00, 종료 2181-05-10 14:00",
+     "dates": [
+      "2181-05-10 09:00:00",
+      "2181-05-10 14:00:00"
+     ],
+     "names": [
+      "RiTUXimab"
+     ]
+    },
+    "lab:2106": {
+     "id": "lab:2106",
+     "table": "labevents",
+     "kind": "lab_other",
+     "time": "2181-05-13 07:10:00",
+     "text": "Absolute Neutrophil Count 900 #/uL (채혈 2181-05-13 06:00, 현재 입원, 참고범위 1500~7800, abnormal)",
+     "dates": [
+      "2181-05-13 06:00:00",
+      "2181-05-13 07:10:00"
+     ],
+     "names": []
+    },
+    "ds:90000002-DS-1": {
+     "id": "ds:90000002-DS-1",
+     "table": "discharge",
+     "kind": "history",
+     "time": "2181-04-04 14:00:00",
+     "text": "퇴원요약지 (입원 90200000, 작성 2181-04-04 14:00)\nName:  ___                     Unit No:   ___\n\nAdmission Date:  ___              Discharge Date:   ___\n\nSex:   F\n\nService: MEDICINE (ONCOLOGY)\n\nAllergies:\nNo Known Allergies / Adverse Drug Reactions\n\nAttending: ___\n\nChief Complaint:\nCervical and abdominal lymphadenopathy, night sweats\n\nHistory of Present Illness:\nPatient is a ___ year-old woman with hypothyroidism who presented with 2 months of night sweats and weight loss.  Excisional lymph node biopsy showed diffuse large B-cell lymphoma, stage III.\n\nPast Medical History:\n- Hypothyroidism (on levothyroxine)\n\nBrief Hospital Course:\nDiagnosed with DLBCL.  Received cycle 1 of R-CHOP on 3/29 without complication.  Next cycle planned as outpatient in 3 weeks.  Creatinine 0.7.\n\nDischarge Medications:\n1. Levothyroxine 75 mcg PO daily\n2. Allopurinol 300 mg PO daily\n\nDischarge Diagnosis:\nDiffuse large B-cell lymphoma, stage III\n\nDischarge Condition:\nMental Status: Clear and coherent.  Activity Status: Ambulatory - Independent.",
+     "dates": [
+      "2181-04-04 00:00:00",
+      "2181-04-04 14:00:00"
+     ],
+     "names": []
+    },
+    "rx:25008": {
+     "id": "rx:25008",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-15 09:00:00",
+     "text": "Cefepime 2 g IV, 1일 3회, 시작 2181-05-15 09:00, 기준 시점까지 종료 기록 없음",
+     "dates": [
+      "2181-05-15 09:00:00"
+     ],
+     "names": [
+      "Cefepime"
+     ]
+    },
+    "rx:25004": {
+     "id": "rx:25004",
+     "table": "prescriptions",
+     "kind": "antibiotics",
+     "time": "2181-05-10 14:00:00",
+     "text": "Cyclophosphamide 1200 mg IV, 1일 1회, 시작 2181-05-10 14:00, 종료 2181-05-10 15:00",
+     "dates": [
+      "2181-05-10 14:00:00",
+      "2181-05-10 15:00:00"
+     ],
+     "names": [
+      "Cyclophosphamide"
+     ]
+    },
+    "emar:90000002-E001": {
+     "id": "emar:90000002-E001",
+     "table": "emar",
+     "kind": "administration",
+     "time": "2181-05-15 09:01:00",
+     "text": "Cefepime Administered (투여 2181-05-15 09:00)",
+     "dates": [
+      "2181-05-15 09:00:00"
+     ],
+     "names": [
+      "Cefepime"
+     ]
+    },
+    "lab:2109": {
+     "id": "lab:2109",
+     "table": "labevents",
+     "kind": "lab_other",
+     "time": "2181-05-15 09:20:00",
+     "text": "Absolute Neutrophil Count 150 #/uL (채혈 2181-05-15 08:30, 현재 입원, 참고범위 1500~7800, abnormal)",
+     "dates": [
+      "2181-05-15 08:30:00",
+      "2181-05-15 09:20:00"
+     ],
+     "names": []
+    }
+   },
+   "retry_count": 2,
+   "summary_issues": []
+  },
+  "document_text": "[협진의뢰][긴급] 혈액종양내과 → 감염내과 | 환자 90000002\n기준 시점: 2181-05-15 10:00 / 응급도: 긴급\n환자: 90000002 / F · 65세 / 58 kg / 입원 5/9 (혈액종양내과, Hematology/Oncology)\n의뢰: 혈액종양내과 / 김현우 교수 → 피의뢰: 감염내과 / 지정 안 함\n주진단 (의뢰의 기재): diffuse large B-cell lymphoma (stage III), R-CHOP 3주기 후 호중구감소성 발열\n\n■ 핵심 요약\n65세 여성으로 diffuse large B-cell lymphoma (stage III)에서 R-CHOP 3주기 후 5일째인 5/15 08:00에 39.2 °C 발열과 오한이 발생했습니다. ANC 150 #/uL로 severe neutropenia 상태이며, 혈액배양 2건은 PENDING이고 Cefepime이 경험적으로 투여되고 있습니다. 경과기록에는 hemodynamically stable로 적혀 있습니다.\n\n■ ① 병원체 (최근 14일) (EMR 원자료)\n배양 진행 중 · BLOOD CULTURE 2건 (5/15 채취), 아직 균이 보고되지 않음\n\n■ ② 항생제 (최근 14일) (EMR 원자료)\nCefepime 2 g IV q8h\n  시작 5/15 09:00 · 투여 1회\n  마지막 투여 5/15 09:00 (1시간 전)\n  분리균 감수성 결과: 결과 없음\n\n■ ③ 활력징후 (최근 3일)·검사 (최근 7일) (EMR 원자료)\n5/15 08:00 체온 39.2 · 맥박 118 · 혈압 112/68 · 호흡 22 · SpO2 96%\n기간 중 가장 높은 체온 39.2 (5/15 08:00)\nWBC: 5/9 6.2 → 5/13 1.8 → 5/15 0.4 K/uL\nCRP: 5/9 3.1 → 5/15 45 mg/L\nLactate: 5/15 1.8 mmol/L\n의뢰 내용에 따라 조회한 추가 검사:\n  ANC: 5/9 4100 → 5/13 900 → 5/15 150 #/uL\n승압제 처방 없음\n\n■ ④ 신기능 (최근 7일)·체중·알레르기 (EMR 원자료)\nCr 0.7 mg/dL (기저치의 1.0배)\n  기저(과거 입원) 2181-04-03 0.7 → 5/9 0.7 → 5/13 0.7 → 5/15 0.7\n체중: 58 kg (5/9)\n알레르기 목록: NKA (2181-03-28 등록)\n알레르기 (기록 글): no known drug allergies (경과기록 2181-05-09)\n\n■ 의뢰 질문\n1. 현재 투여 중인 초기 항생제를 유지하는 것이 적절한지 자문을 요청드립니다.\n2. 향후 관리에 대해 자문을 요청드립니다.\n\n──────────────────────────────\n자세히 보기\n\n■ 진단 및 주요 병력\n2181년 4월 작성된 퇴원요약지에 따르면 2개월간 야간 발한과 체중 감소로 내원하여 excisional lymph node biopsy에서 diffuse large B-cell lymphoma, stage III로 진단되었습니다. 퇴원요약지(작성 2181-04-04)에 R-CHOP 1주기를 3/29에 합병증 없이 시행받은 것으로 기록되어 있습니다. 기저 질환으로 hypothyroidism이 있으며 levothyroxine을 복용 중입니다. 이번 입원(2181-05-09 입원)은 R-CHOP 3주기 시행을 위한 입원이며, 입원 기록(Admission Note, 작성 2181-05-09)에 2주기는 외래에서 4/19에 시행된 것으로 기재되어 있습니다.\n\n■ 현 입원 경과\n5/9 R-CHOP 3주기를 위해 입원하였고, 5/10 rituximab, cyclophosphamide, doxorubicin, vincristine이 처방되었습니다. PredniSONE 100 mg PO가 5/10부터 5/14까지 처방되었습니다. ANC는 5/9 4100 → 5/13 900 → 5/15 150 #/uL로 감소했습니다. 5/15 08:00 발열 39.2 °C와 오한이 발생했고, 08:30에 혈액배양 2건과 urine culture를 시행했습니다. Cefepime 2 g IV q8h를 경험적으로 5/15 09:00에 시작하여 투여했습니다. CXR이 ordered 되었고, 경과기록에 filgrastim을 5/15 시작할 계획이 적혀 있습니다.",
+  "document_html": "<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><title>협진 의뢰서</title></head><body style='font-family:sans-serif;max-width:820px;margin:24px auto;line-height:1.6;color:#1e293b'><h2 style='margin:0 0 8px'>[협진의뢰][긴급] 혈액종양내과 → 감염내과 | 환자 90000002</h2><div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;font-size:13px;font-weight:600'>기준 시점: 2181-05-15 10:00 / 응급도: 긴급<br>환자: 90000002 / F · 65세 / 58 kg / 입원 5/9 (혈액종양내과, Hematology/Oncology)<br>의뢰: 혈액종양내과 / 김현우 교수 → 피의뢰: 감염내과 / 지정 안 함<br>주진단 (의뢰의 기재): diffuse large B-cell lymphoma (stage III), R-CHOP 3주기 후 호중구감소성 발열</div><div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;margin-top:10px;background:#f5f3ff;border-color:#ddd6fe'><div style='font-size:11px;font-weight:800;color:#6d28d9'>핵심 요약 · AI 작성</div><p style='margin:2px 0 8px'>65세 여성으로 diffuse large B-cell lymphoma (stage III)에서 R-CHOP 3주기 후 5일째인 5/15 08:00에 39.2 °C 발열과 오한이 발생했습니다. ANC 150 #/uL로 severe neutropenia 상태이며, 혈액배양 2건은 PENDING이고 Cefepime이 경험적으로 투여되고 있습니다. 경과기록에는 hemodynamically stable로 적혀 있습니다.</p></div><table style='width:100%;border-collapse:collapse;margin-top:6px'><tr><td style='vertical-align:top;width:50%;padding:4px'><div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;font-size:12px'><div style='font-weight:800;font-size:13px;margin-bottom:4px'>① 병원체 (최근 14일) <span style='font-size:10px;color:#64748b'>EMR 원자료</span></div>배양 진행 중 · BLOOD CULTURE 2건 (5/15 채취), 아직 균이 보고되지 않음</div></td><td style='vertical-align:top;width:50%;padding:4px'><div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;font-size:12px'><div style='font-weight:800;font-size:13px;margin-bottom:4px'>② 항생제 (최근 14일) <span style='font-size:10px;color:#64748b'>EMR 원자료</span></div>Cefepime 2 g IV q8h<br>&nbsp;&nbsp;시작 5/15 09:00 · 투여 1회<br>&nbsp;&nbsp;마지막 투여 5/15 09:00 (1시간 전)<br>&nbsp;&nbsp;분리균 감수성 결과: 결과 없음</div></td></tr><tr><td style='vertical-align:top;width:50%;padding:4px'><div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;font-size:12px'><div style='font-weight:800;font-size:13px;margin-bottom:4px'>③ 활력징후 (최근 3일)·검사 (최근 7일) <span style='font-size:10px;color:#64748b'>EMR 원자료</span></div>5/15 08:00 체온 39.2 · 맥박 118 · 혈압 112/68 · 호흡 22 · SpO2 96%<br>기간 중 가장 높은 체온 39.2 (5/15 08:00)<br>WBC: 5/9 6.2 → 5/13 1.8 → 5/15 0.4 K/uL<br>CRP: 5/9 3.1 → 5/15 45 mg/L<br>Lactate: 5/15 1.8 mmol/L<br>의뢰 내용에 따라 조회한 추가 검사:<br>&nbsp;&nbsp;ANC: 5/9 4100 → 5/13 900 → 5/15 150 #/uL<br>승압제 처방 없음</div></td><td style='vertical-align:top;width:50%;padding:4px'><div style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;font-size:12px'><div style='font-weight:800;font-size:13px;margin-bottom:4px'>④ 신기능 (최근 7일)·체중·알레르기 <span style='font-size:10px;color:#64748b'>EMR 원자료</span></div>Cr 0.7 mg/dL (기저치의 1.0배)<br>&nbsp;&nbsp;기저(과거 입원) 2181-04-03 0.7 → 5/9 0.7 → 5/13 0.7 → 5/15 0.7<br>체중: 58 kg (5/9)<br>알레르기 목록: NKA (2181-03-28 등록)<br>알레르기 (기록 글): no known drug allergies (경과기록 2181-05-09)</div></td></tr></table><h3 style='margin:12px 0 4px'>의뢰 질문</h3><ol><li>현재 투여 중인 초기 항생제를 유지하는 것이 적절한지 자문을 요청드립니다.</li><li>향후 관리에 대해 자문을 요청드립니다.</li></ol><details style='border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;margin-top:10px'><summary><b>자세히 보기</b> <span style='color:#64748b'>진단 및 주요 병력 · 현 입원 경과 · AI 작성</span></summary><p><b>진단 및 주요 병력</b><br>2181년 4월 작성된 퇴원요약지에 따르면 2개월간 야간 발한과 체중 감소로 내원하여 excisional lymph node biopsy에서 diffuse large B-cell lymphoma, stage III로 진단되었습니다. 퇴원요약지(작성 2181-04-04)에 R-CHOP 1주기를 3/29에 합병증 없이 시행받은 것으로 기록되어 있습니다. 기저 질환으로 hypothyroidism이 있으며 levothyroxine을 복용 중입니다. 이번 입원(2181-05-09 입원)은 R-CHOP 3주기 시행을 위한 입원이며, 입원 기록(Admission Note, 작성 2181-05-09)에 2주기는 외래에서 4/19에 시행된 것으로 기재되어 있습니다.</p><p><b>현 입원 경과</b><br>5/9 R-CHOP 3주기를 위해 입원하였고, 5/10 rituximab, cyclophosphamide, doxorubicin, vincristine이 처방되었습니다. PredniSONE 100 mg PO가 5/10부터 5/14까지 처방되었습니다. ANC는 5/9 4100 → 5/13 900 → 5/15 150 #/uL로 감소했습니다. 5/15 08:00 발열 39.2 °C와 오한이 발생했고, 08:30에 혈액배양 2건과 urine culture를 시행했습니다. Cefepime 2 g IV q8h를 경험적으로 5/15 09:00에 시작하여 투여했습니다. CXR이 ordered 되었고, 경과기록에 filgrastim을 5/15 시작할 계획이 적혀 있습니다.</p></details></body></html>",
+  "mail_json": {
+   "to": null,
+   "subject": "[협진의뢰][긴급] 혈액종양내과 → 감염내과 | 환자 90000002",
+   "body": "감염내과 교수님, 혈액종양내과 김현우입니다.\n\n65세 여성으로 diffuse large B-cell lymphoma (stage III)에서 R-CHOP 3주기 후 5일째인 5/15 08:00에 39.2 °C 발열과 오한이 발생했습니다. ANC 150 #/uL로 severe neutropenia 상태이며, 혈액배양 2건은 PENDING이고 Cefepime이 경험적으로 투여되고 있습니다. 경과기록에는 hemodynamically stable로 적혀 있습니다.\n\n의뢰서 보기와 회신: http://localhost:5173/?received=fixture-2-1-054b6bba\n(첨부 파일은 같은 내용의 사본입니다.)",
+   "result": {
+    "sent": false,
+    "dry_run": true,
+    "to": null,
+    "saved": null
+   }
+  }
+ },
+ "reply": {
+  "replier": "이서준",
+  "replied_at": "2181-05-15 11:20:00",
+  "text": "전형적인 고위험군 호중구감소성 발열입니다. 현재의 Cefepime 단독 요법은 가이드라인에 부합하므로 유지하십시오. 해열되지 않거나 혈압이 저하되면 즉시 재협진 바랍니다.",
+  "source": "사람이 쓴 회신 (docs/scenario.md 환자 2 1차 회신)"
+ }
+}

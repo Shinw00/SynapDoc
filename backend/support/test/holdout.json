@@ -1,0 +1,72 @@
+{
+  "H1": {
+    "subject_id": 90000006,
+    "requesting_dept": "내과",
+    "requester": "한지민",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-06-03 11:00:00",
+    "diagnosis": "요로감염 후 대장균 균혈증, 소변배양 장알균",
+    "request_text": "81세 요로감염 입원 환자. 혈액배양에서 대장균, 소변배양에서 장알균 나왔음. 지금 Ampicillin-Sulbactam 쓰는 중인데 두 균 다 커버되는지와 치료 기간 문의."
+  },
+  "H2": {
+    "subject_id": 90000007,
+    "requesting_dept": "내과",
+    "requester": "오세훈",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-07-10 16:00:00",
+    "diagnosis": "좌측 하지 봉와직염, 패혈증 의심",
+    "request_text": "응급실 통해 2시간 전 입원. 좌측 하지 봉와직염 의심, 열 39도. 혈액배양 2세트 나갔고 Pip/Tazo와 Vancomycin 시작함. 경험적 항생제 적절성 문의."
+  },
+  "H3": {
+    "subject_id": 90000008,
+    "requesting_dept": "순환기내과",
+    "requester": "서지훈",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-08-07 10:00:00",
+    "diagnosis": "울혈성 심부전 입원 중 황색포도상구균 균혈증",
+    "request_text": "심부전으로 입원 중 발열. 혈액배양 3세트 모두에서 황색포도상구균 나옴. 어젯밤 혈압 떨어져 승압제 시작함. Vancomycin 쓰는 중인데 항생제 변경 여부 문의. 그리고 혈당이 계속 300 가까이 나오는데 인슐린 조절도 같이 봐 주세요."
+  },
+  "H4": {
+    "subject_id": 90000009,
+    "requesting_dept": "소화기내과",
+    "requester": "문태호",
+    "urgency": "일반",
+    "recipient": "",
+    "as_of": "2181-09-14 14:00:00",
+    "diagnosis": "알코올성 간경변, 자발성 세균성 복막염",
+    "request_text": "간경변 환자 자발성 복막염. 복수배양에서 Klebsiella 나옴. 항생제 치료 기간과 경구 전환 가능 여부 문의."
+  },
+  "H5": {
+    "subject_id": 90000010,
+    "requesting_dept": "비뇨의학과",
+    "requester": "권도윤",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-10-24 11:00:00",
+    "diagnosis": "경요도 전립선 절제술 후 장알균 균혈증",
+    "request_text": "10/20 경요도 전립선 절제술 후 이틀째부터 발열. 혈액배양 2세트 모두 Enterococcus faecalis. Meropenem 쓰는 중. 수술 전에 다른 병원에서 항생제 먹었다고 함. 항생제 변경 문의."
+  },
+  "H6": {
+    "subject_id": 90000011,
+    "requesting_dept": "정신건강의학과",
+    "requester": "백승아",
+    "urgency": "일반",
+    "recipient": "",
+    "as_of": "2181-11-16 10:00:00",
+    "diagnosis": "조현병 입원 중 우하엽 폐렴 의심",
+    "request_text": "조현병으로 입원 중 어제부터 발열, 기침. X-ray에서 우하엽 폐렴 의심되어 Amoxicillin-clavulanate 시작함. 신기능 고려한 용량과 배양 필요 여부 문의."
+  },
+  "H7": {
+    "subject_id": 90000012,
+    "requesting_dept": "소화기내과",
+    "requester": "남궁현",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-12-05 13:00:00",
+    "diagnosis": "단장증후군 TPN 중 Candida glabrata 균혈증",
+    "request_text": "단장증후군으로 PICC 통해 TPN 중인 환자. 12/3 발열로 혈액배양, 오늘 Candida glabrata 보고됨. Micafungin 시작함. PICC 제거 필요성과 치료 기간, 안과 검진 필요 여부 문의."
+  }
+}
