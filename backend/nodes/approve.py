@@ -65,9 +65,8 @@ def approve(state: dict) -> dict:
             questions.append({"text": text.strip(), "origin": "added", "reason": "", "approved": True})
     draft["questions"] = questions
 
-    request = {**state["request"]}
-    if decision.get("recipient"):
-        request["recipient"] = decision["recipient"]
+    # recipient 는 프런트가 항상 현재 선택값(빈 문자열 포함)을 보내므로 그대로 반영 (지정 안 함 선택 시 해제)
+    request = {**state["request"], "recipient": decision.get("recipient", "")}
     log(STEP, f"승인 (수정 {len(edits)}개, 삭제 {len(deleted)}개, 질문 추가 "
               f"{len(decision.get('added_questions') or [])}개, 질문 제외 {len(rejected)}개)")
     return {"approval": approval, "draft_ai": draft_ai, "draft": draft, "request": request, "status": "approved"}

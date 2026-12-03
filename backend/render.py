@@ -12,6 +12,11 @@ import config
 MARK = {"requester": " (의뢰의 기재)", "requester_edit": " (의뢰의 수정)"}
 
 
+def _labeled(label: str, items: list[str], indent: str = "  ") -> list[str]:
+    """라벨 한 줄 + 항목마다 들여쓴 한 줄 (여러 항목을 ' · '로 안 묶음). 항목이 없으면 빈 리스트(라벨도 안 붙음)."""
+    return [label] + [f"{indent}{x}" for x in items] if items else []
+
+
 def subject(state: dict) -> str:
     """메일 제목: '[협진의뢰 또는 재협진의뢰][응급도] 의뢰과 → 감염내과 | 환자 ID'."""
     r = state["request"]
@@ -109,10 +114,26 @@ def _ago(m: int | None) -> str:
     return f"{h // 24}일 {h % 24}시간 전" if h % 24 else f"{h // 24}일 전"
 
 
-def _trend(s: dict) -> str:
-    """검사 추이: 값마다 채혈 날짜 표기, 생략 없음 ('5/9 4100 → 5/13 900 #/uL')."""
-    return " → ".join(f"{_md(v['time'])} {_n(v['value'])}" for v in s["values"]) + \
-        (f" {s['unit']}" if s.get("unit") else "")
+def _trend(label: str, s: dict, indent: str = "") -> list[str]:
+    """검사·활력징후 추이 → 줄 목록. 값을 생략하지 않고, 날짜가 같은 값은 한 줄에 모아 날짜마다 새 줄
+    (하루에 여러 번 재는 활력징후도 한 줄로 길어지지 않음). 단위는 마지막 줄 끝에.
+
+    - 예: ['WBC 5/9: 4100', '  5/13: 900 #/uL']. ConsultDoc.tsx 의 Trend 와 같음
+    """
+    groups: list[tuple[str, list[dict]]] = []
+    for v in s["values"]:
+        d = _md(v["time"])
+        if groups and groups[-1][0] == d:
+            groups[-1][1].append(v)
+        else:
+            groups.append((d, [v]))
+    unit = f" {s['unit']}" if s.get("unit") else ""
+    lines = []
+    for i, (d, vals) in enumerate(groups):
+        vals_text = " ".join(_n(v["value"]) + (f"({v['time'][11:16]})" if len(v["time"]) > 10 else "") for v in vals)
+        prefix = f"{indent}{label} " if i == 0 else f"{indent}  "
+        lines.append(f"{prefix}{d}: {vals_text}" + (unit if i == len(groups) - 1 else ""))
+    return lines
 
 
 def _specimens(specs: list[dict]) -> str:
@@ -143,12 +164,12 @@ def _susceptibility(x: dict) -> str:
     return " · ".join(f"{s['organism']} {s['interp'] or '-'} {s['mic']}".strip() + _src(s) for s in x["susceptibility"])
 
 
-def _allergy_list(rows: list[dict]) -> str:
-    """알레르기 목록 행 → 원문 표기 ('Penicillins (rash) (2180-01-10 등록)', 'NKA (2181-03-28 등록)'). 없으면 '기록 없음'."""
+def _allergy_list(rows: list[dict]) -> list[str]:
+    """알레르기 목록 행 → 행마다 한 줄 ('Penicillins (rash) (2180-01-10 등록)', 'NKA (2181-03-28 등록)'). 없으면 ['기록 없음']."""
     if not rows:
-        return "기록 없음"
-    return " · ".join(f"{a['allergen'] if a['status'] == 'ALLERGY' else a['status']}"
-                      f"{' (' + a['reaction'] + ')' if a.get('reaction') else ''} ({a['entered'][:10]} 등록)" for a in rows)
+        return ["기록 없음"]
+    return [f"{a['allergen'] if a['status'] == 'ALLERGY' else a['status']}"
+            f"{' (' + a['reaction'] + ')' if a.get('reaction') else ''} ({a['entered'][:10]} 등록)" for a in rows]
 
 
 def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
@@ -173,11 +194,8 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
         one.append(f"{_specimens(iso['specimens'])} · {_mdhm(iso['reported'])} 보고")
         one += [f"  {x['ab']} {x['interp'] or '-'} {x['mic']}{_src(x)}  ◀ 현재 투여" for x in iso["current"]]
         one += [f"  {x['ab']} S {x['mic']}{_src(x)}" for x in iso["s"]]
-        if iso["s_more"]:
-            one.append("  S 그 외: " + " · ".join(f"{x['ab']} {x['mic']}".strip() + _src(x) for x in iso["s_more"]))
-        if iso["r"]:
-            one.append("  S 이외: " + " · ".join(f"{x['ab']} {x['interp'] or '-'} {x['mic']}".strip() + _src(x)
-                                                for x in iso["r"]))
+        one += _labeled("  S 그 외:", [f"{x['ab']} {x['mic']}".strip() + _src(x) for x in iso["s_more"]], "    ")
+        one += _labeled("  S 이외:", [f"{x['ab']} {x['interp'] or '-'} {x['mic']}".strip() + _src(x) for x in iso["r"]], "    ")
         if not (iso["current"] or iso["s"] or iso["r"]):
             one.append("  감수성 결과 대기")
     pending = [o for o in p["others"] if "PENDING" in o["result"].upper()]
@@ -189,11 +207,10 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
                    "아직 균이 보고되지 않음")
     elif p["status"] == "none":
         one.append("배양 기록 없음")
-    one += [f"{s['label']}: {_trend(s)}" for s in p["site_labs"]]
+    one += [x for s in p["site_labs"] for x in _trend(s["label"], s)]
     neg = [o for o in p["others"] if "PENDING" not in o["result"].upper() and "GRAM" not in o["result"].upper()
            and "gram" not in (o["test"] or "").lower()]
-    if neg:
-        one.append(" · ".join(f"{o['type'].strip()}({_md(o['collected'])}) {o['result']}" for o in neg))
+    one += [f"{o['type'].strip()}({_md(o['collected'])}) {o['result']}" for o in neg]
 
     two = []
     for x in a["current"]:
@@ -206,18 +223,11 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
         two.append(f"  분리균 감수성 결과: {_susceptibility(x)}")
     if not a["current"]:
         two.append("현재 투여 중인 항생제 없음")
-    if a.get("unclassified"):
-        two.append("분류 없는 처방 (약품 마스터에 분류 없음): " + " · ".join(
-            f"{x['drug']} ({_mdhm(x['start'])} 시작)" for x in a["unclassified"]))
-    if a.get("other_antiinfectives"):
-        two.append("그 밖의 항감염제 처방 (전신 아님, 감수성 연결 없음): " + " · ".join(
-            f"{x['drug']} {x['route'] or ''} ({_mdhm(x['start'])} 시작{' ~ ' + _mdhm(x['stop']) + ' 종료' if x['stop'] else ''})"
-            for x in a["other_antiinfectives"]))
-    if a.get("others"):
-        # 옛 저장본(문자열 하나)은 이름만 보임
-        two.append("그 밖의 투여 중인 약: " + " · ".join(
-            x if isinstance(x, str) else f"{x['drug']} {x['dose']} {x['route'] or ''} ({_mdhm(x['start'])} 시작)"
-            for x in a["others"]))
+    two += _labeled("분류 없는 처방 (약품 마스터에 분류 없음):",
+                    [f"{x['drug']} ({_mdhm(x['start'])} 시작)" for x in a.get("unclassified") or []])
+    two += _labeled("그 밖의 항감염제 처방 (전신 아님, 감수성 연결 없음):",
+                    [f"{x['drug']} {x['route'] or ''} ({_mdhm(x['start'])} 시작{' ~ ' + _mdhm(x['stop']) + ' 종료' if x['stop'] else ''})"
+                     for x in a.get("other_antiinfectives") or []])
     if a["recent"]:
         two.append("최근 종료:")
         for x in a["recent"]:
@@ -232,6 +242,11 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
         two += _ie_rows(a["icu_inputs"])
     else:
         two.append("중환자실 항균제 주입 기록 없음")
+    # 분류는 있지만 항균제·승압제·비전신 항감염제가 아닌 진행 중 처방. 항생제 관련 내용이 끝난 뒤 맨 끝에 (ConsultDoc.tsx 와 같은 순서)
+    # 옛 저장본(문자열 하나)은 이름만 보임
+    two += _labeled("그 밖의 투여 중인 약:", [
+        x if isinstance(x, str) else f"{x['drug']} {x['dose']} {x['route'] or ''} ({_mdhm(x['start'])} 시작)"
+        for x in a.get("others") or []])
 
     three = [f"승압제 처방 {x['drug']} {x['dose']} ({_mdhm(x['start'])} 시작)" for x in sv["pressors"]]
     vdays = (cards.get("periods") or {}).get("vitals")
@@ -249,11 +264,8 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
                      f"SpO2 {_vital(v, 'spo2', old_suffix='%')}")
     else:
         three.append("활력징후 기록 없음")
-    three += [f"{LAB_SHORT.get(s['label'], s['label'])}: {_trend(s)}" for s in sv["labs"]] or ["혈액 검사 기록 없음"]
-    if sv["extra_labs"]:
-        three.append("의뢰 내용에 따라 조회한 추가 검사:")
-        three += [f"  {LAB_SHORT.get(s['label'], s['label'])}: {_trend(s)}" for s in sv["extra_labs"]]
-    # 측정 시각·최저 혈압·최고 체온·승압제 없음을 한 줄로 (ConsultDoc.tsx 의 맨 끝 Muted 줄과 같은 내용·순서)
+    # 측정 시각·최저 혈압·최고 체온·승압제 없음을 한 줄로. 추이·검사 값(아래, 줄 수가 많음)보다 먼저 보이게
+    # (ConsultDoc.tsx 의 VitalGrid 바로 다음, 추이 앞 Muted 줄과 같은 내용·순서)
     note = []
     if v:
         note.append(f"{_mdhm(v['time'])} 측정")
@@ -264,8 +276,20 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
         note.append(f"기간 중 가장 높은 체온 {_tmax(sv['tmax'])}")
     if not sv["pressors"]:
         note.append("승압제 처방 없음")
-    if note:
-        three.append(" · ".join(note))
+    three += note
+    # 활력징후 추이: 역할별 기간 전체 값 (옛 저장본에는 칸이 없음)
+    if "vitals_series" not in sv:
+        three.append("활력징후 추이: (옛 저장본에는 없음)")
+    elif sv["vitals_series"]:
+        three.append(f"활력징후 추이 (최근 {vdays}일):")
+        three += [x for s in sv["vitals_series"] for x in _trend(s["label"], s, indent="  ")]
+    else:
+        three.append("활력징후 추이 기록 없음")
+    three += ([x for s in sv["labs"] for x in _trend(LAB_SHORT.get(s["label"], s["label"]), s)]
+              or ["혈액 검사 기록 없음"])
+    if sv["extra_labs"]:
+        three.append("의뢰 내용에 따라 조회한 추가 검사:")
+        three += [x for s in sv["extra_labs"] for x in _trend(LAB_SHORT.get(s["label"], s["label"]), s, indent="  ")]
 
     four = []
     cr = sf["creatinine"]
@@ -277,9 +301,19 @@ def card_blocks(cards: dict) -> list[tuple[str, list[str]]]:
                     + " → ".join(f"{_md(x['time'])} {_n(x['value'])}" for x in cr["trend"]))
     else:
         four.append("Creatinine 기록 없음")
+    # 신기능 추정치 (Cockcroft-Gault). 옛 저장본에는 칸이 없음
+    if "crcl" not in sf:
+        four.append("신기능 추정치 (Cockcroft-Gault): (옛 저장본에는 없음)")
+    elif sf["crcl"] is None:
+        four.append("신기능 추정치 (Cockcroft-Gault): 계산 불가 (나이·성별·체중(kg)·크레아티닌 중 누락)")
+    else:
+        four.append(f"신기능 추정치 (Cockcroft-Gault, 실측 체중 기준): {sf['crcl']} mL/min")
     four.append(f"체중: {sf['weight']['value']} ({_md(sf['weight']['time'])})" if sf["weight"] else "체중: 기록 없음")
     al_list = sf.get("allergy_list")                 # 옛 저장본(칸 자체가 없음)과 빈 목록을 구분
-    four.append(f"알레르기 목록: {'(옛 저장본에는 없음)' if al_list is None else _allergy_list(al_list)}")
+    if al_list is None:
+        four.append("알레르기 목록: (옛 저장본에는 없음)")
+    else:
+        four += _labeled("알레르기 목록:", _allergy_list(al_list))
     al = sf.get("allergy")
     four.append(f"알레르기 (기록 글): {al['text']} ({al['kind']} {al['time'][:10]})" if al
                 else "알레르기 (기록 글): 기록 없음")
@@ -348,13 +382,13 @@ def document_html(state: dict) -> str:
                       f"<p style='margin:2px 0 8px'>{e(_sentences(s))}</p>" for s in head)
     parts.append(f"<div style='{box};margin-top:10px;background:#f5f3ff;border-color:#ddd6fe'>{summary}</div>")
     if cards:
-        cells = [f"<td style='vertical-align:top;width:50%;padding:4px'><div style='{box};font-size:12px'>"
-                 f"<div style='font-weight:800;font-size:13px;margin-bottom:4px'>{e(t)} "
-                 f"<span style='font-size:10px;color:#64748b'>EMR 원자료</span></div>"
-                 + "<br>".join(e(x).replace("  ", "&nbsp;&nbsp;") for x in rows) + "</div></td>"
-                 for t, rows in card_blocks(cards)]
+        rows_html = [f"<tr><td style='vertical-align:top;padding:4px'><div style='{box};font-size:12px'>"
+                     f"<div style='font-weight:800;font-size:13px;margin-bottom:4px'>{e(t)} "
+                     f"<span style='font-size:10px;color:#64748b'>EMR 원자료</span></div>"
+                     + "<br>".join(e(x).replace("  ", "&nbsp;&nbsp;") for x in rows) + "</div></td></tr>"
+                     for t, rows in card_blocks(cards)]
         parts.append("<table style='width:100%;border-collapse:collapse;margin-top:6px'>"
-                     f"<tr>{cells[0]}{cells[1]}</tr><tr>{cells[2]}{cells[3]}</tr></table>")
+                     + "".join(rows_html) + "</table>")
     qs = _questions(draft)
     if qs:
         parts.append("<h3 style='margin:12px 0 4px'>의뢰 질문</h3><ol>"

@@ -339,15 +339,21 @@ def card_rules() -> None:
 
     # 활력징후 (시나리오 밖, MIMIC 실제 모습): 같은 시각에 섭씨·화씨 체온이 함께 있으면 둘 다, 단위 그대로.
     # 가장 높은 체온은 단위마다 따로 (101.5 °F 와 38.9 °C 를 서로 비교하지 않음)
-    chart = [{"charttime": "2180-01-01 08:00:00", "card": "temperature", "valuenum": 38.9, "valueuom": "°C"},
-             {"charttime": "2180-01-01 08:00:00", "card": "temperature", "valuenum": 101.5, "valueuom": "°F"},
-             {"charttime": "2180-01-01 12:00:00", "card": "temperature", "valuenum": 99.1, "valueuom": "°F"},
-             {"charttime": "2180-01-01 12:00:00", "card": "bp_systolic", "valuenum": 92, "valueuom": "mmHg"},
-             {"charttime": "2180-01-01 12:00:00", "card": "heart_rate", "valuenum": 101, "valueuom": None}]
+    chart = [{"chartevent_id": 1, "charttime": "2180-01-01 08:00:00", "card": "temperature", "valuenum": 38.9, "valueuom": "°C"},
+             {"chartevent_id": 2, "charttime": "2180-01-01 08:00:00", "card": "temperature", "valuenum": 101.5, "valueuom": "°F"},
+             {"chartevent_id": 3, "charttime": "2180-01-01 12:00:00", "card": "temperature", "valuenum": 99.1, "valueuom": "°F"},
+             {"chartevent_id": 4, "charttime": "2180-01-01 12:00:00", "card": "bp_systolic", "valuenum": 92, "valueuom": "mmHg"},
+             {"chartevent_id": 5, "charttime": "2180-01-01 12:00:00", "card": "heart_rate", "valuenum": 101, "valueuom": None}]
     sv = cards._severity([], chart, [], [])
     assert sv["vitals"]["temp"] == [{"value": 99.1, "unit": "°F"}], sv["vitals"]
     assert sv["vitals"]["hr"] == [{"value": 101, "unit": ""}], sv["vitals"]                  # 단위 없으면 빈 글자
     assert sorted((x["unit"], x["value"]) for x in sv["tmax"]) == [("°C", 38.9), ("°F", 101.5)], sv["tmax"]
+    # 활력징후 추이: 역할·단위마다 Series 하나 (같은 역할에 단위가 둘이면 라벨에 단위를 붙여 나눔)
+    temp_series = {s["label"]: s for s in sv["vitals_series"] if s["label"].startswith("체온")}
+    assert set(temp_series) == {"체온 (°C)", "체온 (°F)"}, temp_series                        # 단위 둘 → 라벨로 구분
+    assert [v["value"] for v in temp_series["체온 (°F)"]["values"]] == [101.5, 99.1]
+    hr = next(s for s in sv["vitals_series"] if s["label"] == "맥박")                         # 단위 하나면 라벨에 안 붙음
+    assert hr["values"] == [{"time": "2180-01-01 12:00:00", "value": 101, "id": 5}]
     # 체중 표기: 단위가 비면 단위를 짐작하지 않고 항목 이름 (MIMIC 'Admission Weight (lbs.)' 는 valueuom 이 빔)
     assert db.weight_text({"valuenum": 170.3, "valueuom": None, "label": "Admission Weight (lbs.)"}) \
         == "170.3 (Admission Weight (lbs.))"
@@ -381,7 +387,8 @@ def card_rules() -> None:
     import render
     base = cards.build_cards({"request": {"subject_id": 90000001, "as_of": "2181-05-16 11:30:00"}, "evidence": {}})
     blk = render.card_blocks({**base, "antibiotics": {**got, "icu_inputs": []}})
-    assert any("그 밖의 항감염제 처방" in ln and "Vancomycin Oral Liquid" in ln for ln in blk[1][1]), blk[1]
+    assert any("그 밖의 항감염제 처방" in ln for ln in blk[1][1]) and \
+        any("Vancomycin Oral Liquid" in ln for ln in blk[1][1]), blk[1]
 
 
 def late_entry_rules() -> None:
@@ -502,7 +509,7 @@ def icu_input_rules() -> None:
     - 5/12 08:00: 승압제 주입 2행 (02:00, 06:00 시작). 06:00 행은 10:00 에 끝나므로 종료 시각 숨김
     - 5/12 12:00: 5/13 06:05 에 기록된 중지 행은 안 보임 (기록 시각 기준)
     - 5/26 09:00: 기준 시점 뒤 기록(09:30), 기준 시점 뒤 시작(10:00, 미리 기록) 행은 근거·재조회에 없음
-    - 근거 글의 종료 표기, 발송본 글 (옛 저장본은 '(옛 저장본에는 없음)')
+    - 근거 글의 종료 표기, 발송본 글 (옛 저장본은 '(옛 저장본에는 없음)', 활력징후 추이·신기능 추정치도 같은 표시)
     """
     import render
     req = SCENARIOS["4"]
@@ -528,8 +535,12 @@ def icu_input_rules() -> None:
     old = cards.build_cards({"request": req})
     old["antibiotics"].pop("icu_inputs")
     old["severity"].pop("pressor_inputs")
+    old["severity"].pop("vitals_series")
+    old["safety"].pop("crcl")
     lines = [x for _, block in render.card_blocks(old) for x in block]
     assert "중환자실 주입 기록: (옛 저장본에는 없음)" in lines and "중환자실 승압제 주입 기록: (옛 저장본에는 없음)" in lines
+    assert "활력징후 추이: (옛 저장본에는 없음)" in lines, lines
+    assert "신기능 추정치 (Cockcroft-Gault): (옛 저장본에는 없음)" in lines, lines
 
 
 def main():

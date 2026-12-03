@@ -6,8 +6,9 @@
 - 카드
   - ① 병원체: 배양, 균, 감수성 결과, 감염 부위 검체의 검사
   - ② 항생제: 항균제의 처방과 실제 투여 (현재, 최근 종료), 중환자실 항균제 주입 기록 (처방과 잇지 않음)
-  - ③ 활력징후·검사: 활력징후, 승압제 처방, 중환자실 승압제 주입 기록, 혈액 검사(WBC, CRP, Lactate), 추가 검사
-  - ④ 신기능·체중·알레르기: 크레아티닌과 기저치, 체중, 약물 알레르기
+  - ③ 활력징후·검사: 최근 활력징후, 활력징후 추이, 승압제 처방, 중환자실 승압제 주입 기록,
+    혈액 검사(WBC, CRP, Lactate), 추가 검사
+  - ④ 신기능·체중·알레르기: 크레아티닌과 기저치·기저치 대비 배수, 신기능 추정치(Cockcroft-Gault), 체중, 약물 알레르기
 - 데이터가 없어도 카드 유지. 화면(ConsultDoc.tsx)과 발송본(render.py)이 이 데이터를 표시
 """
 from collections import Counter
@@ -26,6 +27,7 @@ PERIOD = {"micro": 14, "abx": 14, "labs": 7, "vitals": 3}
 #   한 칸에 항목이 여럿일 수 있음 (섭씨·화씨 체온) → 칸마다 [{value, unit}] 목록, 단위는 기록 그대로 (변환 없음)
 VITALS = {"temperature": "temp", "heart_rate": "hr", "bp_systolic": "sbp", "bp_diastolic": "dbp",
           "resp_rate": "rr", "spo2": "spo2"}
+VITAL_LABEL = {"temp": "체온", "hr": "맥박", "sbp": "수축기 혈압", "dbp": "이완기 혈압", "rr": "호흡", "spo2": "SpO2"}
 # 기록 글의 알레르기 줄 ('Allergies:' 또는 '알레르기:' 뒤의 내용). 내용은 해석하지 않고 원문 그대로
 #   - 같은 줄이나 바로 다음 줄까지만 (줄바꿈 한 번). 다음 줄이 비면 매치 없음 → 다른 항목을 읽지 않음
 RE_ALLERGY = re.compile(r"(?:Allergies?|알레르기)[ \t]*:[ \t]*\n?[ \t]*([^\n]+)", re.I)
@@ -136,6 +138,7 @@ def build_cards(state: dict) -> dict:
     """
     req = state["request"]
     subject_id, as_of = int(req["subject_id"]), db.normalize_time(req["as_of"])
+    p = db.patient_summary(subject_id, as_of) or {}
     rec = records(subject_id, as_of, state.get("evidence"))
     rx = rec["rx"]
     for r in rx:                                 # 기준 시점 뒤에 끝난 처방 → 기준 시점에는 끝나지 않은 처방
@@ -151,14 +154,14 @@ def build_cards(state: dict) -> dict:
         iso.pop("all")
     severity = _severity(active, rec["chart"], rec["labs"], rec["extra_labs"])
     severity["pressor_inputs"] = icu_inputs(rec["ie_pressor"], as_of)
-    safety = _safety(rec["labs"], rec["cr_past"], rec["notes"], subject_id, as_of, rec["allergy_list"])
-    return {"header": _header(req, subject_id, as_of), "periods": PERIOD,
+    safety = _safety(rec["labs"], rec["cr_past"], rec["notes"], subject_id, as_of,
+                      p.get("age"), p.get("gender"), rec["allergy_list"])
+    return {"header": _header(req, subject_id, as_of, p), "periods": PERIOD,
             "pathogen": pathogen, "antibiotics": antibiotics, "severity": severity, "safety": safety}
 
 
-def _header(req: dict, subject_id: int, as_of: str) -> dict:
+def _header(req: dict, subject_id: int, as_of: str, p: dict) -> dict:
     """기본 정보: 환자(성별, 나이, 체중), 입원일, 진료과, 병동, 기준 시점, 응급도, 의뢰과·의뢰의·수신 교수, 주진단(의뢰의 기재)."""
-    p = db.patient_summary(subject_id, as_of) or {}
     return {"subject_id": subject_id, "gender": p.get("gender"), "age": p.get("age"), "weight": p.get("weight"),
             "admittime": p.get("admittime"), "dept": p.get("dept"), "ward": p.get("ward"), "as_of": as_of,
             "urgency": req.get("urgency"), "requesting_dept": req.get("requesting_dept"),
@@ -343,12 +346,35 @@ def _series(rows: list[dict], with_fluid: bool = False) -> list[dict]:
     return list(out.values())
 
 
+def _vitals_series(chart: list[dict]) -> list[dict]:
+    """활력징후 추이 (검사 Series 와 같은 구조: {label, unit, values: [{time, value, id}]}).
+
+    - 역할(VITALS)마다 하나. 같은 역할에 단위가 둘이면(섭씨·화씨) 단위별로 나눠 라벨에 단위를 붙임
+    - 기록 순서(charttime) 그대로, 값을 거르거나 묶지 않음
+    """
+    by_role: dict[str, dict[str | None, list]] = {}
+    for c in chart:
+        role = VITALS[c["card"]]
+        unit = (c["valueuom"] or "").strip() or None
+        by_role.setdefault(role, {}).setdefault(unit, []).append(
+            {"time": c["charttime"], "value": c["valuenum"], "id": c["chartevent_id"]})
+    out = []
+    for role in VITALS.values():
+        units = by_role.get(role, {})
+        multi = len(units) > 1
+        for unit, values in units.items():
+            label = VITAL_LABEL[role] + (f" ({unit})" if multi and unit else "")
+            out.append({"label": label, "unit": unit, "values": values})
+    return out
+
+
 def _severity(active: list[dict], chart: list[dict], labs: list[dict], extra: list[dict]) -> dict:
     """③ 활력징후·검사 카드.
 
     - 승압제 처방 (약품 마스터 분류), 최근 활력징후, 기간 중 가장 낮은 수축기 혈압(최근 값과 다를 때만), 가장 높은 체온
     - 활력징후 칸: [{value, unit}] 목록 (같은 시각에 같은 역할의 항목이 여럿이면 모두. 단위는 기록 그대로)
     - 가장 높은 체온: 단위마다 따로 (섭씨와 화씨를 서로 비교하거나 바꾸지 않음) → [{value, unit, time}]
+    - 활력징후 추이 (vitals_series): 역할별 기간 전체 값 (검사 추이와 같은 구조, _vitals_series)
     - 혈액 검사 추이 (WBC, CRP, Lactate), 추가 검사 추이
     - 기준값으로 거르지 않음
     """
@@ -374,15 +400,31 @@ def _severity(active: list[dict], chart: list[dict], labs: list[dict], extra: li
     series = sorted(_series(base), key=lambda s: BASE_LABS.index(s["label"]))
     return {"pressors": pressors, "vitals": latest,
             "lowest_bp": lowest if lowest and latest and lowest["time"] != latest["time"] else None,
-            "tmax": list(tmax.values()),
+            "tmax": list(tmax.values()), "vitals_series": _vitals_series(chart),
             "labs": series, "extra_labs": _series(extra)}
 
 
+def _crcl(age: int | None, gender: str | None, w: dict | None, cr_value: float | None) -> float | None:
+    """신기능 추정치 (Cockcroft-Gault 공식, mL/min).
+
+    - 계산값일 뿐 정상·비정상 판단 없음 (기준값으로 거르거나 표시하지 않음)
+    - 나이·성별(M/F)·체중·크레아티닌이 모두 있어야 계산. 체중 단위가 'kg' 가 아니면(파운드 등) 계산하지 않음
+      (단위를 짐작하거나 바꾸지 않음. 크레아티닌 단위는 mg/dL 로 기록된다는 전제)
+    - 실측 체중 그대로 씀 (비만·부종 등의 보정체중은 반영하지 않음)
+    """
+    if age is None or gender not in ("M", "F") or not w or not cr_value:
+        return None
+    if (w["valueuom"] or "").strip().lower() != "kg":
+        return None
+    return round((140 - age) * w["valuenum"] * (0.85 if gender == "F" else 1) / (72 * cr_value), 1)
+
+
 def _safety(labs: list[dict], cr_past: list[dict], notes: list[dict], subject_id: int, as_of: str,
-            allergy_list: list[dict] | None = None) -> dict:
+            age: int | None = None, gender: str | None = None, allergy_list: list[dict] | None = None) -> dict:
     """④ 신기능·체중·알레르기 카드.
 
     - 크레아티닌: 최근 값, 추이, 기저치 (과거 입원의 마지막 값, 없으면 현재 입원의 첫 값), 최근 값 / 기저치
+    - 신기능 추정치 (crcl): Cockcroft-Gault 공식 계산값, 조건이 안 맞으면 None (_crcl)
     - 체중: 기준 시점까지 가장 최근 값
     - 알레르기: 경과기록·퇴원요약지 중 가장 최근 기록의 알레르기 줄 원문, 기록 종류, 작성 시각, 기록 ID
       (내용 해석 없음: 'none', 'no known' 이 들어 있어도 원문 그대로. 줄이 없으면 None)
@@ -399,6 +441,7 @@ def _safety(labs: list[dict], cr_past: list[dict], notes: list[dict], subject_id
                  "ratio": round(cur[-1]["value"] / base["value"], 1) if base and base["value"] else None}
     w = db._weight(subject_id, as_of)
     weight = {"value": db.weight_text(w), "time": w["charttime"]} if w else None
+    crcl = _crcl(age, gender, w, creat["latest"]["value"] if creat else None)
     allergy = None
     for n in notes:                                   # storetime 순서 → 가장 최근 기록의 알레르기 줄
         if (m := RE_ALLERGY.search(n["text"] or "")):
@@ -406,5 +449,5 @@ def _safety(labs: list[dict], cr_past: list[dict], notes: list[dict], subject_id
                        "time": n["charttime"], "source": n["note_id"]}
     listed = [{"status": a["status"], "allergen": a["allergen"], "reaction": a["reaction"],
                "entered": a["entered_time"]} for a in (allergy_list or [])]
-    return {"creatinine": creat, "weight": weight, "allergy": allergy, "allergy_list": listed}
+    return {"creatinine": creat, "crcl": crcl, "weight": weight, "allergy": allergy, "allergy_list": listed}
 
