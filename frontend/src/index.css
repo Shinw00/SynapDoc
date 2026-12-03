@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "./fonts.css";
+
+/* 디자인 토큰. 글꼴 두 개로 역할을 나눈다: 원자료(숫자·날짜·MIC 값 등)는 font-mono, 그 밖은 기본(font-sans).
+   색은 원칙대로 값에 뜻을 싣지 않는다 — paper/ink 는 중립 배경·글자색, accent 는 '지금 쓰는 처방' 위치 표시 전용. */
+@theme {
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-paper: #faf9f6;
+  --color-ink: #1c1b1a;
+  --color-ink-soft: #6b6862;
+  --color-hair: #e4e1da;
+  --color-accent: #3730a6;
+  --color-accent-soft: #ecebfa;
+}

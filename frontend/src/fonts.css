@@ -1,0 +1,20 @@
+/* 자체 호스팅 폰트 (CDN 의존 없음 — 병원 네트워크가 외부 CDN을 막아도 깨지지 않음)
+   Pretendard: https://github.com/orioncactus/pretendard (SIL OFL 1.1)
+   JetBrains Mono: https://github.com/JetBrains/JetBrainsMono (SIL OFL 1.1)
+   파일: public/fonts/ (가변 폰트 하나씩, 굵기 범위 전체 커버) */
+
+@font-face {
+  font-family: 'Pretendard Variable';
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/PretendardVariable.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Variable-Latin.woff2') format('woff2-variations');
+}
