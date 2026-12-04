@@ -29,7 +29,7 @@ const FIXED_REQUESTER = '박도윤';
 
 const EMPTY_FORM: ConsultRequest = {
   subject_id: 0, requesting_dept: '', requester: FIXED_REQUESTER, urgency: '', recipient: '',
-  as_of: '2181-01-01 09:00', request_text: '', diagnosis: ''
+  as_of: '2181-05-16 11:30:00', request_text: '', diagnosis: ''
 };
 
 interface PatientSummary {
@@ -175,7 +175,7 @@ export default function App() {
             requester: FIXED_REQUESTER,
             urgency: '',
             recipient: '',
-            as_of: `${p.anchor_year ?? 2181}-01-01 09:00`,
+            as_of: `${p.anchor_year ?? 2181}-05-16 11:30:00`,
             request_text: '',
             diagnosis: ''
           },
@@ -184,7 +184,7 @@ export default function App() {
             gender: p.gender,
             age: p.anchor_age,
             weight: null,
-            admittime: `${p.anchor_year ?? 2181}-01-01 00:00`,
+            admittime: `${p.anchor_year ?? 2181}-05-10 06:30:00`,
             dept: '외과',
             ward: null,
             procedures: []

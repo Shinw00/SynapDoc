@@ -25,7 +25,7 @@ from pydantic import BaseModel, Field
 
 from graph import build_graph
 from nodes.common import build_review
-from support import consults, db
+from support import cards, consults, db  # 코드 새로 추가한 부분 cards 추가
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent
@@ -48,6 +48,7 @@ class ConsultRequest(BaseModel):
     request_text: str
     urgency: str = "일반"
     recipient: str = ""
+    diagnosis: str = "" # 코드 새로 추가한 부분
     as_of: str | None = Field(default=None, description="기준 시점. 비우면 현재 시각. 가상 데이터는 2181년이므로 꼭 넣는다.")
 
 
@@ -75,11 +76,14 @@ def _view(thread_id: str) -> dict:
     snap = graph.get_state(_cfg(thread_id))
     if not snap.values:
         raise HTTPException(404, "해당 의뢰를 찾을 수 없습니다.")
-    v = snap.values
+    v = snap.values 
+    review = build_review(v) # 코드 새로 추가한 부분
+    if not review.get("cards"): # 코드 새로 추가한 부분
+        review["cards"] = cards.build_cards(v) # 코드 새로 추가한 부분
     if snap.next:                                   # 8단계에서 멈춰 있음
-        return {"thread_id": thread_id, "status": "awaiting_approval", "review": build_review(v)}
+        return {"thread_id": thread_id, "status": "awaiting_approval", "review": review}
     return {"thread_id": thread_id, "status": v.get("status"), "consult_id": v.get("consult_id"),
-            "mail": v.get("mail"), "document": v.get("document"), "review": build_review(v)}
+            "mail": v.get("mail"), "document": v.get("document"), "review": review}
 
 
 @app.get("/health")
