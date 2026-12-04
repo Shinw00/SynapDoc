@@ -1,4 +1,4 @@
-"""9단계 노드 연결
+"""9단계를 잇는 그래프.
 
     1 요청 해석 → 2 체크리스트 → 3 수집 → 4 교차 확인 → 5 초안 → 6 검증
                                                               ↑        │ 문제 있음 (최대 MAX_REVISE 회)
@@ -8,8 +8,7 @@
                                                                        │ 승인      │ 거절
                                                                   9 발송·저장      끝
 
-- 노드 순서 고정. LLM 이 경로를 정하는 곳은 3단계(수집) 안쪽뿐
-- 분기 두 곳: 6 검증 뒤 (재생성 / 승인), 8 승인 뒤 (발송 / 끝)
+순서는 고정이다. LLM 이 경로를 정하는 곳은 3단계 안쪽뿐이다.
 """
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
@@ -28,27 +27,16 @@ from state import State
 
 
 def route_after_verify(state: dict) -> str:
-    """6 검증 뒤 분기.
-
-    - 문제 있음, 재생성 횟수 < MAX_REVISE → revise
-    - 그 밖 → approve (남은 문제는 경고로 승인 화면에 표시)
-    """
     if has_issues(state) and state.get("retry_count", 0) < config.MAX_REVISE:
         return "revise"
-    return "approve"
+    return "approve"          # 남은 문제는 경고로 표시해 의사에게 넘긴다
 
 
 def route_after_approve(state: dict) -> str:
-    """8 승인 뒤 분기. 승인(status=approved) → send, 그 밖 → 끝."""
     return "send" if state.get("status") == "approved" else END
 
 
 def build_graph(checkpointer=None):
-    """그래프 생성.
-
-    - checkpointer: 상태 저장소. 8단계에서 멈췄다가 이어 가는 데 필요
-    - 지정 없으면 메모리 저장 (API 는 SqliteSaver 사용)
-    """
     g = StateGraph(State)
     for name, fn in [("parse", parse), ("plan", plan), ("collect", collect), ("crosscheck", crosscheck),
                      ("draft", draft), ("verify", verify), ("revise", revise), ("approve", approve),
@@ -64,4 +52,5 @@ def build_graph(checkpointer=None):
     g.add_edge("revise", "verify")
     g.add_conditional_edges("approve", route_after_approve, ["send", END])
     g.add_edge("send", END)
+    # 8단계에서 멈췄다가 이어가려면 상태를 저장해 둘 곳(checkpointer)이 필요하다
     return g.compile(checkpointer=checkpointer or MemorySaver())
