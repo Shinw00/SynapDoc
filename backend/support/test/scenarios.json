@@ -1,0 +1,56 @@
+{
+  "1": {
+    "subject_id": 90000001,
+    "requesting_dept": "외과",
+    "requester": "박도윤",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-05-16 11:30:00",
+    "request_text": "수술 후 4일째부터 발열. 혈액배양에서 ESBL 대장균 나왔고 지금 피페라실린-타조박탐 쓰는 중. 항생제 변경 여부랑 치료 기간 문의드림. CT에서 문합부 옆 액체 저류 있음."
+  },
+  "2-1": {
+    "subject_id": 90000002,
+    "requesting_dept": "혈액종양내과",
+    "requester": "김현우",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-05-15 10:00:00",
+    "request_text": "DLBCL R-CHOP 후 호중구감소성 발열(ANC 150) 발생함. 혈액배양 나가고 Cefepime 경험적 투여 시작함. 초기 항생제 유지 및 향후 관리 자문 의뢰."
+  },
+  "2-2": {
+    "subject_id": 90000002,
+    "requesting_dept": "혈액종양내과",
+    "requester": "김현우",
+    "urgency": "응급",
+    "recipient": "",
+    "as_of": "2181-05-17 10:30:00",
+    "request_text": "5/15 의뢰드렸던 호중구감소성 발열 환자. 오늘 아침 혈압 85/50 저하로 승압제 달았고, 혈액배양에서 CRE(K. pneumoniae) 확인됨. 항생제 긴급 변경(Tygacil, Colistin 등) 자문 부탁드림."
+  },
+  "3": {
+    "subject_id": 90000003,
+    "requesting_dept": "호흡기내과",
+    "requester": "임현석",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-05-13 11:00:00",
+    "request_text": "폐렴으로 Ceftriaxone 5일째 투여 중이나 고열 지속 및 X-ray 악화. 객담에서 Pseudomonas aeruginosa 동정됨(Ceftriaxone 내성, Cefepime 감수성). 항생제 교체 및 병용 요법 문의."
+  },
+  "4": {
+    "subject_id": 90000004,
+    "requesting_dept": "신경외과",
+    "requester": "최동훈",
+    "urgency": "긴급",
+    "recipient": "",
+    "as_of": "2181-05-26 09:00:00",
+    "request_text": "ICU 14일차 환자. 원인 미상 발열로 나간 중심/말초 혈액배양 모두에서 MRSA 나옴. CLABSI 의심되어 카테터 제거함. Vancomycin 투여 용량 및 농도 모니터링(TDM) 자문 부탁드림."
+  },
+  "5": {
+    "subject_id": 90000005,
+    "requesting_dept": "정형외과",
+    "requester": "정우진",
+    "urgency": "일반",
+    "recipient": "",
+    "as_of": "2181-05-22 15:00:00",
+    "request_text": "우측 TKA 수술 9일차 환자. 수술 부위 화농성 삼출물 및 발열. 관절액 배양에서 메티실린 내성 S.epidermidis 확인됨. 현재 Cefazolin 사용 중인데 타겟 항생제 변경 및 수술적 세척(Debridement) 전후 유지 기간 문의."
+  }
+}
