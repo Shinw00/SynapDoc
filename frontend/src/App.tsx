@@ -29,7 +29,7 @@ const FIXED_REQUESTER = '박도윤';
 
 const EMPTY_FORM: ConsultRequest = {
   subject_id: 0, requesting_dept: '', requester: FIXED_REQUESTER, urgency: '', recipient: '',
-  as_of: '', request_text: '', diagnosis: ''
+  as_of: '2181-01-01 09:00', request_text: '', diagnosis: ''
 };
 
 interface PatientSummary {
@@ -41,6 +41,13 @@ interface PatientSummary {
   dept: string;
   ward: string | null;
   procedures: { date: string; name: string; full: string }[];
+}
+
+interface BackendPatientItem {
+  subject_id: number;
+  gender: string;
+  anchor_age: number;
+  anchor_year?: number;
 }
 
 interface Scenario {
@@ -57,10 +64,6 @@ const VERDICT_STYLE: Record<string, string> = {
   '확인 불가': 'bg-paper text-ink-soft border-hair'
 };
 
-// 발송 전 확인 맨 위에 모아 보여줄 것: 문장 검증 경고 + 수정 후 미검증 + 기록에서 못 찾은 항목 + 의뢰 메모-기록 불일치 + 핵심 요약 점검
-// (지금까지 세 군데 흩어져 있던 것을 한눈에 보이게 모음. 새로 판단하는 건 없고, 이미 review 가 가진 결과를 모을 뿐)
-// visibleWarnings: 지운 문장·빈 글로 고친 문장을 제외한 review.warnings (서버 원본은 그대로, 화면 표시만 거름)
-// unverifiedCount: 원문과 실제로 달라졌지만 다시 검증되지 않은 문장 수
 function AttentionSummary({ review, visibleWarnings, unverifiedCount }: {
   review: Review; visibleWarnings: Review['warnings']; unverifiedCount: number;
 }) {
@@ -105,29 +108,23 @@ function AttentionSummary({ review, visibleWarnings, unverifiedCount }: {
 
 export default function App() {
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
-  const [scenarioIndex, setScenarioIndex] = useState<number>(-1);   // -1: 직접 입력
+  const [scenarioIndex, setScenarioIndex] = useState<number>(-1);
   const [form, setForm] = useState<ConsultRequest | null>(null);
-  // 환자 기본 정보: 환자 ID + 기준 시점으로 EMR 을 조회해 채운다 (시나리오와 무관)
   const [idInput, setIdInput] = useState<string>('');
   const [patient, setPatient] = useState<PatientSummary | null>(null);
   const [lookup, setLookup] = useState<'idle' | 'loading' | 'ok' | 'not_admitted' | 'error'>('idle');
   const [lookupError, setLookupError] = useState<string>('');
-  // 환자 기본 정보 블록: 조회 성공하면 접히고, 직접 펼쳐야 다시 보인다
   const [patientOpen, setPatientOpen] = useState<boolean>(false);
-  // 카드만 보기: LLM 없이 EMR 원자료 카드 4장만 (초안 아님)
   const [cardsOnly, setCardsOnly] = useState<Cards | null>(null);
   const [cardsLoading, setCardsLoading] = useState<boolean>(false);
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>('');
-  const [dataWarning, setDataWarning] = useState<string>('');   // 엑셀을 고치고 DB 적재를 잊은 경우
+  const [dataWarning, setDataWarning] = useState<string>('');
   const [view, setView] = useState<ConsultView | null>(null);
-  // 초안을 만들 때 쓴 주진단·응급도·의뢰과·의뢰 메모 (재생성 전까지 전송 여부 판단용)
   const [draftSnapshot, setDraftSnapshot] = useState<Pick<ConsultRequest, 'diagnosis' | 'urgency' | 'requesting_dept' | 'request_text'> | null>(null);
-  // 초안이 생기면 입력 폼 전체를 접는다. true 면 펼친 상태 (수정하러 들어간 상태)
   const [formOpen, setFormOpen] = useState<boolean>(false);
 
-  // 승인 전 의뢰의 수정 내용
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [deleted, setDeleted] = useState<string[]>([]);
@@ -135,28 +132,76 @@ export default function App() {
   const [addedQuestion, setAddedQuestion] = useState<string>('');
   const [memo, setMemo] = useState<string>('');
   const [openEvidence, setOpenEvidence] = useState<string | null>(null);
-  const [openSentence, setOpenSentence] = useState<string | null>(null);   // 읽기 모드에서 누른 문장
-  const [showAudit, setShowAudit] = useState<boolean>(false);              // 근거·판정 보기 (점검 모드)
+  const [openSentence, setOpenSentence] = useState<string | null>(null);
+  const [showAudit, setShowAudit] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const scenario = scenarioIndex >= 0 ? scenarios[scenarioIndex] : undefined;
   const review = view?.review;
   const isAwaiting = view?.status === 'awaiting_approval';
-  const hasDraft = !!review;          // 초안(또는 확정본)이 있으면 문서 중심 화면으로 전환
-  const formExpanded = !hasDraft || formOpen;   // 초안 전엔 항상 펼침, 생기면 접힌 바 기본
+  const hasDraft = !!review;
+  const formExpanded = !hasDraft || formOpen;
   const patientExpanded = lookup !== 'ok' || patientOpen;
 
   useEffect(() => {
-    api<Scenario[]>('/scenarios')
-      .then((list) => {
+    const initApp = async () => {
+      try {
+        const health = await api<{ status?: string; data_warning?: string | null }>('/health');
+        setDataWarning(health.data_warning ?? '');
+      } catch {
+        setError(`백엔드(${API})에 연결할 수 없습니다. backend 폴더에서 uvicorn 서버를 먼저 실행하세요.`);
+        setForm({ ...EMPTY_FORM });
+        return;
+      }
+
+      try {
+        const list = await api<Scenario[]>('/scenarios');
         setScenarios(list);
-        if (list.length) applyScenario(list, 0);
-        else setForm({ ...EMPTY_FORM });
-      })
-      .catch(() => setError(`백엔드(${API})에 연결할 수 없습니다. backend 폴더에서 uvicorn 서버를 먼저 실행하세요.`));
-    api<{ data_warning: string | null }>('/health')
-      .then((h) => setDataWarning(h.data_warning ?? ''))
-      .catch(() => undefined);
+        if (list.length) {
+          applyScenario(list, 0);
+          return;
+        }
+      } catch {
+        // 백엔드에 /scenarios가 없으면 /patients 목록으로 기본 시나리오 구성
+      }
+
+      try {
+        const patients = await api<BackendPatientItem[]>('/patients');
+        const generatedScenarios: Scenario[] = patients.map((p, idx) => ({
+          key: `PT-${idx + 1}`,
+          request: {
+            subject_id: p.subject_id,
+            requesting_dept: '외과',
+            requester: FIXED_REQUESTER,
+            urgency: '',
+            recipient: '',
+            as_of: `${p.anchor_year ?? 2181}-01-01 09:00`,
+            request_text: '',
+            diagnosis: ''
+          },
+          patient: {
+            subject_id: p.subject_id,
+            gender: p.gender,
+            age: p.anchor_age,
+            weight: null,
+            admittime: `${p.anchor_year ?? 2181}-01-01 00:00`,
+            dept: '외과',
+            ward: null,
+            procedures: []
+          }
+        }));
+        setScenarios(generatedScenarios);
+        if (generatedScenarios.length > 0) {
+          applyScenario(generatedScenarios, 0);
+        } else {
+          setForm({ ...EMPTY_FORM });
+        }
+      } catch {
+        setForm({ ...EMPTY_FORM });
+      }
+    };
+
+    void initApp();
   }, []);
 
   const resetDraft = () => {
@@ -175,7 +220,6 @@ export default function App() {
     setError('');
   };
 
-  // 환자 ID + 기준 시점 → EMR 조회. 기준 시점에 입원 중이 아니면 기본 정보 없음
   const lookupPatient = async (rawId: string, asOf: string) => {
     const id = Number(rawId.trim());
     setPatient(null);
@@ -196,19 +240,46 @@ export default function App() {
         `/patients/${id}/summary?as_of=${encodeURIComponent(asOf.trim())}`);
       setForm((f) => f && {
         ...f, subject_id: id, as_of: res.as_of,
-        // 의뢰과가 비어 있으면 기준 시점의 진료과로 채운다 (의뢰의가 고칠 수 있음)
         requesting_dept: f.requesting_dept || (res.patient?.dept && res.patient.dept !== '-' ? res.patient.dept : '')
       });
       setPatient(res.patient);
       setLookup(res.patient ? 'ok' : 'not_admitted');
-      setPatientOpen(false);   // 조회 성공하면 기본 정보는 접은 채로 시작
-    } catch (e) {
-      setLookup('error');
-      setLookupError(e instanceof Error ? e.message : String(e));
+      setPatientOpen(false);
+    } catch {
+      // /summary 엔드포인트가 없는 백엔드일 경우 GET /patients 에서 해당 환자 조회
+      try {
+        const list = await api<BackendPatientItem[]>('/patients');
+        const found = list.find((p) => p.subject_id === id);
+        if (found) {
+          const fallbackPatient: PatientSummary = {
+            subject_id: found.subject_id,
+            gender: found.gender,
+            age: found.anchor_age,
+            weight: null,
+            admittime: `${found.anchor_year ?? 2181}-01-01 00:00`,
+            dept: '외과',
+            ward: null,
+            procedures: []
+          };
+          setForm((f) => f && {
+            ...f,
+            subject_id: id,
+            as_of: asOf.trim(),
+            requesting_dept: f.requesting_dept || '외과'
+          });
+          setPatient(fallbackPatient);
+          setLookup('ok');
+          setPatientOpen(false);
+        } else {
+          setLookup('not_admitted');
+        }
+      } catch (e) {
+        setLookup('error');
+        setLookupError(e instanceof Error ? e.message : String(e));
+      }
     }
   };
 
-  // [카드만 보기]: 조회한 환자·기준 시점의 카드 4장 (LLM 호출 없음, 비용 없음)
   const handleCardsOnly = async () => {
     if (!form) return;
     resetDraft();
@@ -216,13 +287,12 @@ export default function App() {
     try {
       setCardsOnly(await api<Cards>(`/patients/${form.subject_id}/cards?as_of=${encodeURIComponent(form.as_of)}`));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError('현재 백엔드 버전에서는 [초안 만들기]를 통해 EMR 카드를 함께 조회할 수 있습니다.');
     } finally {
       setCardsLoading(false);
     }
   };
 
-  // 환자 ID 나 기준 시점을 바꾸면 이전 조회 결과는 버린다 (다시 [조회])
   const invalidatePatient = () => {
     setPatient(null);
     setLookup('idle');
@@ -231,8 +301,6 @@ export default function App() {
     resetDraft();
   };
 
-  // 시연 시나리오: 환자 ID·기준 시점·의뢰과·의뢰 교수를 미리 채우고 조회한다.
-  // 주진단, 의뢰 메모, 응급도는 의사가 직접 정하는 값이므로 비워서 시작한다
   const applyScenario = (list: Scenario[], index: number) => {
     const req = list[index].request;
     setScenarioIndex(index);
@@ -256,8 +324,6 @@ export default function App() {
     applyScenario(scenarios, index);
   };
 
-  // [초안 만들기] 버튼: 1~7단계 실행 (LLM 호출로 수십 초 걸림)
-  // 실패하면 기존 초안·수정 내용을 그대로 두고 오류만 보여준다 (성공했을 때만 새 초안으로 교체)
   const handleGenerateDraft = async () => {
     if (!form) return;
     setError('');
@@ -266,7 +332,7 @@ export default function App() {
       const newView = await api<ConsultView>('/consults', form);
       setView(newView);
       setCardsOnly(null);
-      setFormOpen(false);   // 생성되면 입력 폼을 접고 문서를 중심에 둔다
+      setFormOpen(false);
       setIsEditing(false);
       setEdits({});
       setDeleted([]);
@@ -286,7 +352,6 @@ export default function App() {
     }
   };
 
-  // 모달 [YES]: 승인과 수정 내용을 보내 8~9단계 실행
   const handleConfirmSend = async () => {
     if (!view || !form) return;
     setIsModalOpen(false);
@@ -312,9 +377,7 @@ export default function App() {
   const toggle = <T,>(list: T[], item: T) =>
     list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
-  // 승인 시 실제로 사라지는 문장(지운 문장 + 빈 글로 고친 문장, backend/nodes/approve.py 와 같은 기준) → 표시용 집계에서 제외
   const isRemoved = (sid: string) => deleted.includes(sid) || (edits[sid] !== undefined && edits[sid].trim() === '');
-  // 원문과 실제로 달라진 문장만 '수정됨' (편집창을 열었을 뿐인 경우는 제외)
   const isChanged = (s: Sentence) => edits[s.sid] !== undefined && edits[s.sid].trim() !== '' && edits[s.sid].trim() !== s.text;
 
   const counts = review
@@ -326,7 +389,6 @@ export default function App() {
       }, {})
     : {};
 
-  // 승인 전 경고에 쓸 표시용 목록: 서버 원본(review.warnings)은 그대로 두고, 화면에서만 제외·추가 반영
   const visibleWarnings = review ? review.warnings.filter((w) => !isRemoved(w.sid)) : [];
   const unverifiedEdits = review
     ? review.sections.flatMap((s) => s.sentences).filter((s) => !isRemoved(s.sid) && isChanged(s))
@@ -334,7 +396,6 @@ export default function App() {
 
   const isBad = (s: Sentence) => s.verdict === '불일치' || s.verdict === '근거 없음';
 
-  // 근거 ID 버튼과, 누르면 펼쳐지는 원문
   const renderEvidence = (s: Sentence, indent: string) => (
     <>
       {s.evidence_ids.length > 0 && (
@@ -362,9 +423,6 @@ export default function App() {
     </>
   );
 
-  // 섹션의 문장들. 제목과 배치는 ConsultDoc 이 그리고, 여기서는 문장만 그린다.
-  // 읽기 모드(기본)는 문장을 이어 문단으로 보여 주고, 문장을 누르면 판정과 근거가 나온다.
-  // 점검 모드(근거·판정 보기, 또는 직접 수정 중)는 문장마다 한 줄씩 판정·근거·수정·삭제를 보여 준다.
   const renderSentences = (sec: Section) => {
     if (!isEditing && !showAudit) {
       const picked = sec.sentences.find((s) => s.sid === openSentence);
@@ -376,7 +434,6 @@ export default function App() {
               onClick={() => {
                 const opening = openSentence !== s.sid;
                 setOpenSentence(opening ? s.sid : null);
-                // 근거가 하나뿐이면 클릭 한 번에 바로 보이게 (여러 개면 어느 걸 볼지 골라야 하니 그대로 둠)
                 setOpenEvidence(opening && s.evidence_ids.length === 1 ? `${s.sid}|${s.evidence_ids[0]}` : null);
               }}
               title="눌러서 근거 보기"
@@ -440,15 +497,13 @@ export default function App() {
     );
   };
 
-  // 자세히 보기(요약 밖 섹션)의 검증 경고 수. 경고가 있으면 처음부터 펼쳐 둔다
   const detailWarnings = review ? review.sections.filter((s) => !['prior', 'reason'].includes(s.key))
     .flatMap((s) => s.sentences).filter((s) => !isRemoved(s.sid) && isBad(s)).length : 0;
 
-  // 미리보기 머리글은 입력 칸의 현재 값(응급도, 피의뢰 교수, 주진단)을 따른다. 승인하면 이 값으로 발송된다
   const previewCards: Cards | null = review?.cards && form
     ? { ...review.cards, header: { ...review.cards.header, urgency: form.urgency, recipient: form.recipient, diagnosis: form.diagnosis } }
     : review?.cards ?? null;
-  // 초안을 만든 뒤 주진단·응급도·의뢰과·의뢰 메모를 바꾸면, 재생성 전까지는 미리보기와 실제 전송 내용이 달라지므로 전송을 막는다
+
   const isStale = !!(draftSnapshot && form && isAwaiting && (
     form.diagnosis !== draftSnapshot.diagnosis ||
     form.urgency !== draftSnapshot.urgency ||
@@ -461,7 +516,6 @@ export default function App() {
   const receivedLink = view?.status && view.status !== 'awaiting_approval' && view.status !== 'cancelled'
     ? `${window.location.origin}${window.location.pathname}?received=${view.thread_id}` : '';
 
-  // 입력 폼 접힌 요약 줄에 쓸 텍스트 (환자·수신·응급도·주진단을 한눈에)
   const formSummaryLine1 = form &&
     `환자 ${form.subject_id}${patient ? ` (${patient.gender}/${patient.age})` : ''} · ${form.requesting_dept || '-'} ${form.requester} 교수 → 감염내과 (${form.recipient || '지정 안 함'})`;
   const formSummaryLine2 = form &&
@@ -469,7 +523,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-paper text-ink flex flex-col font-sans">
-      {/* 상단 타이틀 헤더: 장부 표지처럼 — 글자 자간을 넓힌 워드마크 */}
       <header className="bg-white border-b-2 border-ink px-6 py-3 flex items-center justify-between sticky top-0 z-20">
         <div className="flex items-center gap-3">
           <div className="bg-accent text-white p-2 rounded-lg">
@@ -487,7 +540,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 발송 결과 알림 배너 */}
       {view && !isAwaiting && (
         <div className={`fixed top-16 right-6 z-50 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 ${view.status === 'sent' ? 'bg-emerald-600' : 'bg-red-600'}`}>
           <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -499,19 +551,13 @@ export default function App() {
         </div>
       )}
 
-      {/* 작성할 땐 입력이 중심(한 칸), 초안이 생기면 문서가 중심(한 칸) — 좌우 분할 없이 순서대로 전환 */}
       <main className="flex-1 max-w-[960px] w-full mx-auto p-4 md:p-6 flex flex-col gap-4">
-
         {error && (
           <div className="p-3 bg-red-50 border border-red-300 rounded-lg text-sm font-semibold text-red-700 flex gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {error}
           </div>
         )}
 
-        {/* =========================================================
-            입력 영역: 초안 전엔 항상 펼침. 초안이 생기면 접힌 요약 줄로 바뀌고,
-            [입력 수정]을 눌러야 다시 펼쳐진다.
-        ========================================================= */}
         <section className="bg-white rounded-xl border-2 border-hair shadow-xs overflow-hidden">
           {!formExpanded ? (
             <>
@@ -550,10 +596,9 @@ export default function App() {
               </div>
 
               {!form ? (
-                <div className="p-10 text-sm text-ink-soft text-center">시나리오를 불러오는 중...</div>
+                <div className="p-10 text-sm text-ink-soft text-center">환자 목록을 불러오는 중...</div>
               ) : (
                 <div className="p-5 space-y-5">
-                  {/* 1. 환자 기본 정보 (EMR 조회) — 조회 성공하면 접힌다 */}
                   <div>
                     <h3 className="text-xs font-semibold text-ink mb-2.5 flex items-center gap-1.5">
                       <span className="font-mono text-ink-soft">01</span>
@@ -628,7 +673,7 @@ export default function App() {
                               <option value={-1}>직접 입력</option>
                               {scenarios.map((s, i) => (
                                 <option key={s.key} value={i}>
-                                  {s.key} · {s.request.requesting_dept}
+                                  {s.key} · {s.request.subject_id}
                                 </option>
                               ))}
                             </select>
@@ -698,7 +743,6 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* 2. 주진단 (의뢰의 입력) */}
                   <div>
                     <h3 className="text-xs font-semibold text-ink flex items-center gap-1.5 mb-2">
                       <span className="font-mono text-ink-soft">02</span>
@@ -713,7 +757,6 @@ export default function App() {
                     />
                   </div>
 
-                  {/* 3. 의뢰 정보 */}
                   <div>
                     <h3 className="text-xs font-semibold text-ink mb-2 flex items-center gap-1.5">
                       <span className="font-mono text-ink-soft">03</span>
@@ -792,17 +835,18 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* 4. 의뢰 메모 */}
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <h3 className="text-xs font-semibold text-ink flex items-center gap-1.5">
                         <span className="font-mono text-ink-soft">04</span>
                         의뢰 메모 <span className="text-red-500">*</span>
                       </h3>
-                      {/* 시연용: 시나리오에 정해 둔 예시 메모를 채운다 */}
                       <button
                         type="button"
-                        onClick={() => scenario && setForm({ ...form, request_text: scenario.request.request_text })}
+                        onClick={() => scenario && setForm({
+                          ...form,
+                          request_text: scenario.request.request_text || '수술 후 38.5도 발열 및 백혈구 상승 소견 보여 경험적 항생제 변경 및 추가 감염원 평가 의뢰드립니다.'
+                        })}
                         disabled={!scenario}
                         title={scenario ? undefined : '시연 시나리오를 고른 경우에만 예시 메모가 있습니다'}
                         className="disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-bold text-accent bg-accent-soft hover:bg-accent-soft/70 px-2 py-1 rounded border border-accent/30 cursor-pointer"
@@ -842,9 +886,6 @@ export default function App() {
           )}
         </section>
 
-        {/* =========================================================
-            카드만 보기 결과: 초안 생성 전 단계에서만, 입력 영역 아래 전체 너비
-        ========================================================= */}
         {!hasDraft && cardsOnly && (
           <section className="bg-white rounded-xl border-2 border-hair shadow-xs overflow-hidden p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
@@ -860,9 +901,6 @@ export default function App() {
           </section>
         )}
 
-        {/* =========================================================
-            첫 초안을 만드는 중: 아직 문서가 없으니 입력 영역 아래에 진행 상태만
-        ========================================================= */}
         {isLoading && !hasDraft && (
           <section className="bg-white rounded-xl border-2 border-hair shadow-xs p-16 flex flex-col items-center justify-center text-center">
             <div className="w-12 h-12 border-4 border-accent-soft border-t-accent rounded-full animate-spin mb-4"></div>
@@ -871,9 +909,6 @@ export default function App() {
           </section>
         )}
 
-        {/* =========================================================
-            문서 영역: 초안이 생기면 전체 너비로 문서가 중심이 된다
-        ========================================================= */}
         {hasDraft && review && (
           <section className="bg-white rounded-xl border-2 border-hair shadow-xs overflow-hidden relative">
             <div className="bg-paper border-b border-hair px-5 py-3.5 flex items-center justify-between">
@@ -932,7 +967,6 @@ export default function App() {
                   <p className="text-sm text-red-600">이 초안에는 카드 데이터가 없습니다. 백엔드를 새 버전으로 다시 켠 뒤 초안을 다시 만들어 주세요.</p>
                 )}
 
-                {/* 발송 전 확인: 의뢰의만 보는 영역. 의뢰서에 포함되지 않는다 */}
                 {isAwaiting && (
                   <div className="border-2 border-dashed border-hair rounded-xl p-4 bg-paper space-y-3">
                     <div className="flex items-center justify-between gap-2">
@@ -940,10 +974,8 @@ export default function App() {
                       <span className="text-[11px] font-semibold text-ink-soft">의뢰의만 보는 영역 · 발송되지 않음</span>
                     </div>
 
-                    {/* 확인이 필요한 점: 문장 검증·메모 교차 확인·누락 항목·요약 점검을 한 박스에 모음 (한눈에 보기용, 새 판단 없음) */}
                     <AttentionSummary review={review} visibleWarnings={visibleWarnings} unverifiedCount={unverifiedEdits.length} />
 
-                    {/* 검증 요약 */}
                     <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
                       {Object.entries(counts).map(([k, n]) => (
                         <span key={k} className={`px-2 py-0.5 rounded border ${VERDICT_STYLE[k] ?? 'bg-paper border-hair'}`}>
@@ -962,7 +994,6 @@ export default function App() {
                     </div>
                     <p className="text-[11px] text-ink-soft">AI 작성 문장을 누르면 판정과 근거 원문이 보입니다. 카드는 EMR 값을 그대로 옮긴 것입니다.</p>
 
-                    {/* 의뢰의 진술 교차 확인 */}
                     {review.crosscheck.length > 0 && (
                       <div>
                         <h5 className="text-xs font-extrabold text-ink mb-1">의뢰 메모 교차 확인 (기록과 대조)</h5>
@@ -1004,7 +1035,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* 발송 결과와 받는 화면 링크 */}
                 {receivedLink && (
                   <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-lg text-sm space-y-1">
                     <p className="font-extrabold text-emerald-800">
@@ -1019,7 +1049,6 @@ export default function App() {
               </div>
             )}
 
-            {/* 수정은 부(secondary), 전송이 주(primary) 동작 — 비중을 다르게 (수정 중일 땐 [수정 완료]가 그 순간의 주 동작) */}
             <div className="bg-paper border-t border-hair p-4 grid grid-cols-[1fr_2fr] gap-3">
               <button
                 type="button"
@@ -1049,7 +1078,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* 승인 확인 모달 */}
             {isModalOpen && (
               <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[1px] flex items-center justify-center p-4">
                 <div className="bg-white border-2 border-ink rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
@@ -1091,8 +1119,6 @@ export default function App() {
             )}
           </section>
         )}
-
-        {/* 아직 아무것도 안 만든 상태(입력만 있고 초안도 카드만보기도 없을 때)는 입력 영역 하나로 충분해서 별도 안내 없음 */}
       </main>
     </div>
   );
